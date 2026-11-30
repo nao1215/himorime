@@ -122,11 +122,15 @@ jobs:
           "$RUNNER_TEMP/himorime" run bench/thirdparty/copy
           --format json --output "$RUNNER_TEMP/copy.json"
           --summary "$GITHUB_STEP_SUMMARY"
-      # Miller is a Go module pinned through go install. qsv and xan are Rust
-      # release archives with a pinned version and SHA256; the qsv archive
+      # Miller, qsv and xan are release archives with a pinned version and
+      # SHA256. Miller is not installed with go install because the module
+      # proxy cannot serve its newer v6.23.1 (file names with quotes), and go
+      # install looks that version up for deprecation notices. The qsv archive
       # also holds qsvlite and qsvdp, which are not installed.
       - name: Install the CSV processors
         env:
+          MLR_VERSION: "6.21.0"
+          MLR_SHA256: "22daf43f3afc7c497da0b9480a0d4ef0d39c9bf68b2460068dd0187ed44f7b80"
           QSV_VERSION: "23.0.1"
           QSV_SHA256: "e4175df7ecb74b91b5b481ffb96f5adbd7e9ea129c1954bfb280b21cba325433"
           XAN_VERSION: "0.61.0"
@@ -135,7 +139,11 @@ jobs:
           set -euo pipefail
           bin="$(go env GOPATH)/bin"
           mkdir -p "${bin}"
-          go install github.com/johnkerl/miller/v6/cmd/mlr@v6.21.0
+          curl -fsSL -o "${RUNNER_TEMP}/mlr.tar.gz" \
+            "https://github.com/johnkerl/miller/releases/download/v${MLR_VERSION}/miller-${MLR_VERSION}-linux-amd64.tar.gz"
+          echo "${MLR_SHA256}  ${RUNNER_TEMP}/mlr.tar.gz" | sha256sum --check -
+          tar -xzf "${RUNNER_TEMP}/mlr.tar.gz" -C "${RUNNER_TEMP}"
+          install -m 0755 "${RUNNER_TEMP}/miller-${MLR_VERSION}-linux-amd64/mlr" "${bin}/mlr"
           curl -fsSL -o "${RUNNER_TEMP}/qsv.zip" \
             "https://github.com/dathere/qsv/releases/download/${QSV_VERSION}/qsv-${QSV_VERSION}-x86_64-unknown-linux-musl.zip"
           echo "${QSV_SHA256}  ${RUNNER_TEMP}/qsv.zip" | sha256sum --check -
