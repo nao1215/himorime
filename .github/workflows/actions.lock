@@ -49,6 +49,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        - 'nao1215/setup-gomagi@9477e2d6387b7f41b36c6ec184284d5c1b5a9676'
     '.github/workflows/release-smoke.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
@@ -212,6 +213,11 @@ dependencies:
         commit: 'sha1-5c563dcd9d85e114f8abe8bbdcd058e51de09efb'
         owner_id: 22737008
         repo_id: 1286059375
+    'nao1215/setup-gomagi@9477e2d6387b7f41b36c6ec184284d5c1b5a9676':
+        ref: 'v0.1.0'
+        commit: 'sha1-9477e2d6387b7f41b36c6ec184284d5c1b5a9676'
+        owner_id: 22737008
+        repo_id: 1477852216
     'nao1215/setup-himorime@14aeeb3fe55ad42cf29ee0802d578820faac3897':
         ref: 'v0.1.2'
         commit: 'sha1-14aeeb3fe55ad42cf29ee0802d578820faac3897'
