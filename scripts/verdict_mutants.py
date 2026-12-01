@@ -1,9 +1,9 @@
 """Mutation testing for the verdict switch of internal/stats/compare.go.
 
-gremlins counts the expressions of switch cases as not covered (Go coverage
-blocks start inside the case body), so it never mutates the conditions that
-decide regression, improved, pass and inconclusive. This script applies those
-mutants one at a time, runs the stats tests against each, and fails when a
+gomagi mutates the operators in the case conditions that decide regression,
+improved, pass and inconclusive, but a case with no operator, such as
+`case noisy:`, has no mutant, and gomagi cannot tell an equivalent survivor
+from a missing test. This script applies those mutants one at a time, runs the stats tests against each, and fails when a
 mutant survives that is not listed as equivalent, either exactly or in
 practice (it differs only at a boundary no bootstrap reaches). The source
 file is restored afterwards, also on failure.
