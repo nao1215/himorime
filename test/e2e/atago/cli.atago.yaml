@@ -72,7 +72,7 @@ scenarios:
   - name: saved reports render without rerunning and preserve stored failure status
     steps:
       - fixture:
-          file: passing.yaml
+          path: passing.yaml
           content: |
             version: "1"
             name: saved report
@@ -91,7 +91,7 @@ scenarios:
       - assert:
           file:
             path: calls.txt
-            equals: "2"
+            equals_bytes: "2"
       - run:
           command: e2ehelper remove passing.yaml
       - assert:
@@ -106,7 +106,7 @@ scenarios:
       - assert:
           file:
             path: calls.txt
-            equals: "2"
+            equals_bytes: "2"
       - run:
           command: himorime report pass.json --format markdown --output pass.md
       - assert:
@@ -115,7 +115,7 @@ scenarios:
             path: pass.md
             contains: ["## saved report", "| pass | tool |", "1 passed", "exit 0"]
       - fixture:
-          file: failing.yaml
+          path: failing.yaml
           content: |
             version: "1"
             name: saved failure
@@ -143,14 +143,14 @@ scenarios:
           file:
             path: failure.md
             contains: ["## saved failure", "exit 4"]
-      - fixture: {file: malformed.json, content: "{\n"}
+      - fixture: {path: malformed.json, content: "{\n"}
       - run:
           command: himorime report malformed.json
       - assert:
           exit_code: 2
           stdout: {empty: true}
           stderr: {contains: ["HMR2001", "invalid JSON"]}
-      - fixture: {file: unknown.json, content: '{"schema_version":"9"}'}
+      - fixture: {path: unknown.json, content: '{"schema_version":"9"}'}
       - run:
           command: himorime report unknown.json
       - assert:
@@ -205,7 +205,7 @@ scenarios:
   - name: validate names the file, line, field, cause and fix, and exits 2
     steps:
       - fixture:
-          file: broken.yaml
+          path: broken.yaml
           content: |
             version: "1"
             name: broken
@@ -234,7 +234,7 @@ scenarios:
   - name: semantic errors are reported after the schema passes
     steps:
       - fixture:
-          file: semantic.yaml
+          path: semantic.yaml
           content: |
             version: "1"
             name: semantic
@@ -257,7 +257,7 @@ scenarios:
   - name: a relative path that leaves the project is rejected before anything runs
     steps:
       - fixture:
-          file: escape.yaml
+          path: escape.yaml
           content: |
             version: "1"
             name: escape
@@ -296,7 +296,7 @@ scenarios:
   - name: double dash preserves every following path
     steps:
       - fixture:
-          file: --first.yaml
+          path: --first.yaml
           content: |
             version: "1"
             name: first
@@ -305,7 +305,7 @@ scenarios:
                 commands:
                   tool: {command: [e2ehelper, exit, "0"]}
       - fixture:
-          file: --second.yaml
+          path: --second.yaml
           content: |
             version: "1"
             name: second
@@ -323,7 +323,7 @@ scenarios:
   - name: a measured command failure is an execution error
     steps:
       - fixture:
-          file: execution.yaml
+          path: execution.yaml
           content: |
             version: "1"
             name: execution
@@ -341,7 +341,7 @@ scenarios:
   - name: list prints a stable table and JSON without running anything
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: listing

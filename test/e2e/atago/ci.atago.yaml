@@ -24,9 +24,9 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
       GITHUB_STEP_SUMMARY: ${workdir}/summary.md
     steps:
-      - fixture: {file: repo/delay.txt, content: "30ms\n"}
+      - fixture: {path: repo/delay.txt, content: "30ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: pull request
@@ -37,13 +37,13 @@ scenarios:
               - name: sleepy
                 commands:
                   app: {command: [e2ehelper, sleep-from, "$${artifact}"]}
-      - fixture: {file: summary.md, content: "output of an earlier step\n"}
+      - fixture: {path: summary.md, content: "output of an earlier step\n"}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       - run: {command: "e2ehelper event pull_request ${workdir}/repo ${workdir}/event.json"}
       - run: {command: git switch -q -c feature, cwd: repo}
-      - fixture: {file: repo/README.md, content: "docs only\n"}
+      - fixture: {path: repo/README.md, content: "docs only\n"}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m docs, cwd: repo}
       - run:
@@ -72,7 +72,7 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: floor budget
@@ -111,9 +111,9 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
       GITHUB_STEP_SUMMARY: ${workdir}/summary.md
     steps:
-      - fixture: {file: repo/delay.txt, content: "30ms\n"}
+      - fixture: {path: repo/delay.txt, content: "30ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: pull request
@@ -128,7 +128,7 @@ scenarios:
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       - run: {command: "e2ehelper event pull_request ${workdir}/repo ${workdir}/event.json"}
-      - fixture: {file: repo/delay.txt, content: "200ms\n"}
+      - fixture: {path: repo/delay.txt, content: "200ms\n"}
       - run: {command: git -c commit.gpgsign=false commit -q -am slower, cwd: repo}
       - run:
           command: himorime ci --format json --output ${workdir}/result.json
@@ -160,14 +160,14 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
       GITHUB_STEP_SUMMARY: ${workdir}/summary.md
     steps:
-      - fixture: {file: repo/README.md, content: "before himorime\n"}
+      - fixture: {path: repo/README.md, content: "before himorime\n"}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       - run: {command: "e2ehelper event pull_request ${workdir}/repo ${workdir}/event.json"}
       - run: {command: git switch -q -c adopt, cwd: repo}
       - fixture:
-          file: repo/bench/himorime.yaml
+          path: repo/bench/himorime.yaml
           content: |
             version: "1"
             name: adopted
@@ -215,7 +215,7 @@ scenarios:
               - {path: "$.summary.exit_code", equals: 1}
       # Within its budget, the new suite passes.
       - fixture:
-          file: repo/bench/himorime.yaml
+          path: repo/bench/himorime.yaml
           content: |
             version: "1"
             name: adopted
@@ -245,7 +245,7 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: events
@@ -284,9 +284,9 @@ scenarios:
       GITHUB_EVENT_NAME: pull_request_target
       GITHUB_EVENT_PATH: ${workdir}/event.json
     steps:
-      - fixture: {file: event.json, content: '{"pull_request":{"base":{"sha":"1111111111111111111111111111111111111111"}}}'}
+      - fixture: {path: event.json, content: '{"pull_request":{"base":{"sha":"1111111111111111111111111111111111111111"}}}'}
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: refused
@@ -306,7 +306,7 @@ scenarios:
   - name: without a base the error explains how to name one
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: no base
@@ -334,9 +334,9 @@ scenarios:
       GITHUB_EVENT_NAME: pull_request
       GITHUB_EVENT_PATH: ${workdir}/event.json
     steps:
-      - fixture: {file: event.json, content: '{"pull_request":{"base":{"sha":"1111111111111111111111111111111111111111"}}}'}
+      - fixture: {path: event.json, content: '{"pull_request":{"base":{"sha":"1111111111111111111111111111111111111111"}}}'}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: shallow
@@ -358,7 +358,7 @@ scenarios:
   - name: locally, HIMORIME_BASE_REF or --against name the base
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: local

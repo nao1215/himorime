@@ -22,7 +22,7 @@ scenarios:
   - name: latency budgets on percentiles pass and fail
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: latency
@@ -68,7 +68,7 @@ scenarios:
       - run: {command: "e2ehelper pad 1048576 \"${workdir}/my suite/input data/large file.bin\""}
       - assert: {exit_code: 0}
       - fixture:
-          file: my suite/himorime.yaml
+          path: my suite/himorime.yaml
           content: |
             version: "1"
             name: throughput
@@ -129,7 +129,7 @@ scenarios:
   - name: cpu time and utilization separate a busy command from a sleeping one
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: cpu
@@ -186,7 +186,7 @@ scenarios:
   - name: peak rss reflects the memory a command holds
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: memory
@@ -227,7 +227,7 @@ scenarios:
   - name: several metrics are judged together and the failing one is named
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: together
@@ -270,7 +270,7 @@ scenarios:
   - name: cpu time covers the whole process tree
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: tree
@@ -295,7 +295,7 @@ scenarios:
     skip: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: tree
@@ -320,7 +320,7 @@ scenarios:
     only: {os: linux}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: floor
@@ -346,7 +346,7 @@ scenarios:
               - {path: "$.suites[0].benchmarks[0].commands[0].head.metrics.latency.floor", equals: 0}
 
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: floor budget
@@ -374,7 +374,7 @@ scenarios:
     only: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: tree
@@ -386,7 +386,7 @@ scenarios:
                   parent:
                     command: [e2ehelper, tree, "1", "--", alloc, "8"]
       - fixture:
-          file: skip.himorime.yaml
+          path: skip.himorime.yaml
           content: |
             version: "1"
             name: tree
@@ -418,7 +418,7 @@ scenarios:
   - name: a metric that cannot be collected exits 6, apart from a failing command
     steps:
       - fixture:
-          file: missing.himorime.yaml
+          path: missing.himorime.yaml
           content: |
             version: "1"
             name: missing work
@@ -430,7 +430,7 @@ scenarios:
                     work: {file_size: does-not-exist.json}
                 commands: {app: {command: [e2ehelper, sleep, 1ms]}}
       - fixture:
-          file: failing.himorime.yaml
+          path: failing.himorime.yaml
           content: |
             version: "1"
             name: failing command
@@ -466,7 +466,7 @@ scenarios:
       GITHUB_ACTIONS: "true"
     steps:
       - fixture:
-          file: budget.himorime.yaml
+          path: budget.himorime.yaml
           content: |
             version: "1"
             name: budget
@@ -479,7 +479,7 @@ scenarios:
                     command: [e2ehelper, alloc, "64"]
                     budget: {peak_rss: {max: "<= 8MiB"}}
       - fixture:
-          file: broken.himorime.yaml
+          path: broken.himorime.yaml
           content: |
             version: "1"
             name: broken
@@ -514,10 +514,10 @@ scenarios:
     steps:
       # Windows accounts CPU time in clock ticks of about 15ms, so the base
       # burns several ticks rather than one or two.
-      - fixture: {file: repo/work.txt, content: "burn 100ms\n"}
-      - fixture: {file: repo/memory.txt, content: "alloc 8 100ms\n"}
+      - fixture: {path: repo/work.txt, content: "burn 100ms\n"}
+      - fixture: {path: repo/memory.txt, content: "alloc 8 100ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare metrics
@@ -545,8 +545,8 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/work.txt, content: "burn 500ms\n"}
-      - fixture: {file: repo/memory.txt, content: "alloc 128 100ms\n"}
+      - fixture: {path: repo/work.txt, content: "burn 500ms\n"}
+      - fixture: {path: repo/memory.txt, content: "alloc 128 100ms\n"}
       - run:
           command: himorime compare --against main --quiet --format json --output ${workdir}/compare.json
           cwd: repo
@@ -582,9 +582,9 @@ scenarios:
 
   - name: throughput is compared as higher-is-better
     steps:
-      - fixture: {file: repo/delay.txt, content: "sleep 40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "sleep 40ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare throughput
@@ -603,7 +603,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "sleep 250ms\n"}
+      - fixture: {path: repo/delay.txt, content: "sleep 250ms\n"}
       - run:
           command: himorime compare --against main --quiet --format json
           cwd: repo
@@ -621,7 +621,7 @@ scenarios:
       # Committing the slow version and making the tree fast again turns
       # the same change around: throughput rising is an improvement.
       - run: {command: git -c commit.gpgsign=false commit -q -am slower, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "sleep 40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "sleep 40ms\n"}
       - run:
           command: himorime compare --against main --quiet --format json
           cwd: repo
@@ -637,7 +637,7 @@ scenarios:
   - name: reports carry every metric as JSON, long CSV, raw samples and Markdown
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: reports
@@ -720,7 +720,7 @@ scenarios:
   - name: invalid units, directions and malformed YAML are configuration errors
     steps:
       - fixture:
-          file: units.himorime.yaml
+          path: units.himorime.yaml
           content: |
             version: "1"
             name: units
@@ -737,7 +737,7 @@ scenarios:
                       peak_rss: {max: "<= 64mib"}
                       latency: {p100: "< 1s", median: ">= 1ms"}
       - fixture:
-          file: rate.himorime.yaml
+          path: rate.himorime.yaml
           content: |
             version: "1"
             name: rate
@@ -751,7 +751,7 @@ scenarios:
                     command: [e2ehelper, sleep, 1ms]
                     budget: {throughput: {median: ">= 5MiB/s"}}
       - fixture:
-          file: work.himorime.yaml
+          path: work.himorime.yaml
           content: |
             version: "1"
             name: work
@@ -763,7 +763,7 @@ scenarios:
                     work: {value: 0}
                 commands: {app: {command: [e2ehelper, sleep, 1ms]}}
       - fixture:
-          file: broken.himorime.yaml
+          path: broken.himorime.yaml
           content: "version: \"1\"\nname: broken\nbenchmarks: [\n"
       - run:
           command: himorime validate units.himorime.yaml
@@ -796,7 +796,7 @@ scenarios:
   - name: a timeout with metrics enabled still stops the process tree
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: timeout
@@ -824,7 +824,7 @@ scenarios:
       PAYLOAD: "x; e2ehelper write injected-sh & e2ehelper write injected-cmd"
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: shell
