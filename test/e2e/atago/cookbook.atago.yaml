@@ -55,10 +55,10 @@ scenarios:
 
   - name: Detect a CPU time regression
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
-      - fixture: {file: repo/examples/cpu-regression/himorime.yaml, from: ../../../examples/cpu-regression/himorime.yaml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
+      - fixture: {path: repo/examples/cpu-regression/himorime.yaml, from: ../../../examples/cpu-regression/himorime.yaml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
@@ -93,10 +93,10 @@ scenarios:
 
   - name: Detect a peak RSS regression
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
-      - fixture: {file: repo/examples/memory-regression/himorime.yaml, from: ../../../examples/memory-regression/himorime.yaml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
+      - fixture: {path: repo/examples/memory-regression/himorime.yaml, from: ../../../examples/memory-regression/himorime.yaml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
@@ -139,15 +139,15 @@ scenarios:
 
   - name: Compare the Git base and head on every metric
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
-      - fixture: {file: repo/examples/git-compare/himorime.yaml, from: ../../../examples/git-compare/himorime.yaml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
+      - fixture: {path: repo/examples/git-compare/himorime.yaml, from: ../../../examples/git-compare/himorime.yaml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       # An uncommitted change that does not affect speed.
-      - fixture: {file: repo/NOTES.md, content: "work in progress\n"}
+      - fixture: {path: repo/NOTES.md, content: "work in progress\n"}
       - run:
           command: himorime compare --against main examples/git-compare
           cwd: repo
@@ -175,9 +175,9 @@ scenarios:
     # The recipe runs its script with sh.
     skip: {os: windows}
     steps:
-      - fixture: {file: repo/examples/script-compare/himorime.yaml, from: ../../../examples/script-compare/himorime.yaml}
-      - fixture: {file: repo/examples/script-compare/work.sh, from: ../../../examples/script-compare/work.sh}
-      - fixture: {file: repo/examples/script-compare/testdata/records.txt, from: ../../../examples/script-compare/testdata/records.txt}
+      - fixture: {path: repo/examples/script-compare/himorime.yaml, from: ../../../examples/script-compare/himorime.yaml}
+      - fixture: {path: repo/examples/script-compare/work.sh, from: ../../../examples/script-compare/work.sh}
+      - fixture: {path: repo/examples/script-compare/testdata/records.txt, from: ../../../examples/script-compare/testdata/records.txt}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
@@ -216,10 +216,10 @@ scenarios:
 
   - name: Gate on CPU time and memory, report latency only
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/sleepy/main.go, from: ../../../examples/tools/sleepy/main.go}
-      - fixture: {file: repo/examples/gate-cpu-memory/himorime.yaml, from: ../../../examples/gate-cpu-memory/himorime.yaml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/sleepy/main.go, from: ../../../examples/tools/sleepy/main.go}
+      - fixture: {path: repo/examples/gate-cpu-memory/himorime.yaml, from: ../../../examples/gate-cpu-memory/himorime.yaml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
@@ -269,11 +269,11 @@ scenarios:
       GITHUB_EVENT_PATH: ${workdir}/event.json
       GITHUB_STEP_SUMMARY: ${workdir}/summary.md
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
-      - fixture: {file: repo/examples/github-actions/himorime.yaml, from: ../../../examples/github-actions/himorime.yaml}
-      - fixture: {file: repo/.github/workflows/benchmark.yml, from: ../../../examples/github-actions/benchmark.yml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/wordcount/main.go, from: ../../../examples/tools/wordcount/main.go}
+      - fixture: {path: repo/examples/github-actions/himorime.yaml, from: ../../../examples/github-actions/himorime.yaml}
+      - fixture: {path: repo/.github/workflows/benchmark.yml, from: ../../../examples/github-actions/benchmark.yml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
@@ -424,10 +424,10 @@ scenarios:
 
   - name: Cope with noise on GitHub-hosted runners
     steps:
-      - fixture: {file: repo/go.mod, from: ../../../go.mod}
-      - fixture: {file: repo/go.sum, from: ../../../go.sum}
-      - fixture: {file: repo/examples/tools/sleepy/main.go, from: ../../../examples/tools/sleepy/main.go}
-      - fixture: {file: repo/examples/noisy/himorime.yaml, from: ../../../examples/noisy/himorime.yaml}
+      - fixture: {path: repo/go.mod, from: ../../../go.mod}
+      - fixture: {path: repo/go.sum, from: ../../../go.sum}
+      - fixture: {path: repo/examples/tools/sleepy/main.go, from: ../../../examples/tools/sleepy/main.go}
+      - fixture: {path: repo/examples/noisy/himorime.yaml, from: ../../../examples/noisy/himorime.yaml}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}

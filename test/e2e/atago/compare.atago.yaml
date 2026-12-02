@@ -22,7 +22,7 @@ scenarios:
   - name: regression selection preserves head-only absolute budgets
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: selected comparisons
@@ -63,9 +63,9 @@ scenarios:
 
   - name: an unchanged working tree passes
     steps:
-      - fixture: {file: repo/delay.txt, content: "40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "40ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -99,9 +99,9 @@ scenarios:
 
   - name: a clear regression in uncommitted changes exits 1 and leaves the repository untouched
     steps:
-      - fixture: {file: repo/delay.txt, content: "40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "40ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -115,7 +115,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "250ms\n"}
+      - fixture: {path: repo/delay.txt, content: "250ms\n"}
       - run:
           command: himorime compare --against main --format json
           cwd: repo
@@ -151,13 +151,13 @@ scenarios:
       - assert:
           stdout: {equals: "* main\n"}
       - assert:
-          file: {path: repo/delay.txt, equals: "250ms\n"}
+          file: {path: repo/delay.txt, equals_bytes: "250ms\n"}
 
   - name: pairing rounds judges the per-round ratios and records the pairing in the report
     steps:
-      - fixture: {file: repo/delay.txt, content: "40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "40ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -171,7 +171,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "250ms\n"}
+      - fixture: {path: repo/delay.txt, content: "250ms\n"}
       - run:
           command: himorime compare --against main --format json
           cwd: repo
@@ -186,9 +186,9 @@ scenarios:
 
   - name: a committed speedup is an improvement and exits 0
     steps:
-      - fixture: {file: repo/delay.txt, content: "250ms\n"}
+      - fixture: {path: repo/delay.txt, content: "250ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -203,7 +203,7 @@ scenarios:
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       - run: {command: git switch -q -c faster, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "40ms\n"}
+      - fixture: {path: repo/delay.txt, content: "40ms\n"}
       - run: {command: git -c commit.gpgsign=false commit -q -am faster, cwd: repo}
       - run:
           command: himorime compare --against main
@@ -215,9 +215,9 @@ scenarios:
 
   - name: noisy measurements are inconclusive and fail only with --fail-on-inconclusive
     steps:
-      - fixture: {file: repo/delay.txt, content: "unused\n"}
+      - fixture: {path: repo/delay.txt, content: "unused\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: noisy
@@ -250,7 +250,7 @@ scenarios:
   - name: an unknown revision is an execution error that leaves nothing behind
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -275,7 +275,7 @@ scenarios:
   - name: a build that fails in the base revision is an execution error and the worktree is removed
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: compare
@@ -290,7 +290,7 @@ scenarios:
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       # Only the working tree has the file the build needs.
-      - fixture: {file: repo/new-delay.txt, content: "5ms\n"}
+      - fixture: {path: repo/new-delay.txt, content: "5ms\n"}
       - run:
           command: himorime compare --against main
           cwd: repo
@@ -304,9 +304,9 @@ scenarios:
   - name: an interrupted comparison removes the worktree and runs cleanup
     skip: {os: windows}
     steps:
-      - fixture: {file: repo/delay.txt, content: "100ms\n"}
+      - fixture: {path: repo/delay.txt, content: "100ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: interrupt
@@ -336,9 +336,9 @@ scenarios:
 
   - name: regression.commands limits a comparison to the commands built from the tree
     steps:
-      - fixture: {file: repo/delay.txt, content: "20ms\n"}
+      - fixture: {path: repo/delay.txt, content: "20ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: partial
@@ -370,9 +370,9 @@ scenarios:
   # and the working tree's in the head. delay.txt stands in for the script.
   - name: a command without a build runs the files of each revision
     steps:
-      - fixture: {file: repo/bench/delay.txt, content: "40ms\n"}
+      - fixture: {path: repo/bench/delay.txt, content: "40ms\n"}
       - fixture:
-          file: repo/bench/himorime.yaml
+          path: repo/bench/himorime.yaml
           content: |
             version: "1"
             name: script
@@ -387,7 +387,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/bench/delay.txt, content: "250ms\n"}
+      - fixture: {path: repo/bench/delay.txt, content: "250ms\n"}
       - run:
           command: himorime compare --against main --quiet --format json bench
           cwd: repo
@@ -413,11 +413,11 @@ scenarios:
 
   - name: a fixture that only the working tree has fails the base with a hint
     steps:
-      - fixture: {file: repo/himorime.yaml, content: "version: \"1\"\nname: fixture\ndefaults: {warmup: 0, runs: 2, regression: {min_samples: 2}}\nbenchmarks:\n  - name: new input\n    stdin: input.txt\n    commands:\n      app: {command: [e2ehelper, sleep, 1ms]}\n"}
+      - fixture: {path: repo/himorime.yaml, content: "version: \"1\"\nname: fixture\ndefaults: {warmup: 0, runs: 2, regression: {min_samples: 2}}\nbenchmarks:\n  - name: new input\n    stdin: input.txt\n    commands:\n      app: {command: [e2ehelper, sleep, 1ms]}\n"}
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/input.txt, content: "added in the working tree\n"}
+      - fixture: {path: repo/input.txt, content: "added in the working tree\n"}
       - run:
           command: himorime compare --against main --quiet
           cwd: repo
@@ -432,9 +432,9 @@ scenarios:
 
   - name: adaptive runs of a comparison continue until min_samples
     steps:
-      - fixture: {file: repo/delay.txt, content: "20ms\n"}
+      - fixture: {path: repo/delay.txt, content: "20ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: adaptive
@@ -470,7 +470,7 @@ scenarios:
             json:
               - {path: "$.suites[0].benchmarks[0].rounds", equals: 2}
       # max_runs below min_samples is refused before anything runs.
-      - fixture: {file: repo/himorime.yaml, content: "version: \"1\"\nname: adaptive\ndefaults: {warmup: 0, min_runs: 2, max_runs: 4}\nbenchmarks:\n  - name: sleepy\n    commands:\n      app: {command: [e2ehelper, sleep-from, delay.txt]}\n    regression: {min_samples: 5}\n"}
+      - fixture: {path: repo/himorime.yaml, content: "version: \"1\"\nname: adaptive\ndefaults: {warmup: 0, min_runs: 2, max_runs: 4}\nbenchmarks:\n  - name: sleepy\n    commands:\n      app: {command: [e2ehelper, sleep-from, delay.txt]}\n    regression: {min_samples: 5}\n"}
       - run:
           command: himorime compare --against main --quiet
           cwd: repo
@@ -486,9 +486,9 @@ scenarios:
 
   - name: a regression of a metric that is not gated is reported without failing
     steps:
-      - fixture: {file: repo/delay.txt, content: "20ms\n"}
+      - fixture: {path: repo/delay.txt, content: "20ms\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: gate
@@ -502,7 +502,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/delay.txt, content: "250ms\n"}
+      - fixture: {path: repo/delay.txt, content: "250ms\n"}
       - run:
           command: himorime compare --against main --quiet --fail-on-inconclusive --format json
           cwd: repo
@@ -532,9 +532,9 @@ scenarios:
 
   - name: a fixture of a different size skips the derived throughput comparison
     steps:
-      - fixture: {file: repo/input.txt, content: "0123456789012345678901234567890123456789\n"}
+      - fixture: {path: repo/input.txt, content: "0123456789012345678901234567890123456789\n"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: work
@@ -551,7 +551,7 @@ scenarios:
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
       # The command ignores the file and sleeps for the same time in both
       # revisions. Only the declared work shrinks, from 41 bytes to 11.
-      - fixture: {file: repo/input.txt, content: "0123456789\n"}
+      - fixture: {path: repo/input.txt, content: "0123456789\n"}
       - run:
           command: himorime compare --against main --quiet --format json
           cwd: repo

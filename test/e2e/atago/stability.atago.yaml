@@ -12,9 +12,9 @@ defaults:
 scenarios:
   - name: separated noisy revisions share one latency and throughput verdict and retain samples
     steps:
-      - fixture: {file: repo/program.txt, content: "alternate state 10ms 120ms"}
+      - fixture: {path: repo/program.txt, content: "alternate state 10ms 120ms"}
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: separated
@@ -29,7 +29,7 @@ scenarios:
       - run: {command: git init -q -b main, cwd: repo}
       - run: {command: git add -A, cwd: repo}
       - run: {command: git -c commit.gpgsign=false commit -q -m base, cwd: repo}
-      - fixture: {file: repo/program.txt, content: "alternate state 400ms 800ms"}
+      - fixture: {path: repo/program.txt, content: "alternate state 400ms 800ms"}
       - run:
           command: e2ehelper capture-report separated himorime compare --against main --quiet --format json --seed 42
           cwd: repo
@@ -55,7 +55,7 @@ scenarios:
           command: e2ehelper json-schema ${env:HIMORIME_REPO}/schema/report.schema.json ${env:HIMORIME_E2E_REPORT_DIR}/separated.json
       - assert: {exit_code: 0, stdout: {contains: valid}}
       - run: {command: git -c commit.gpgsign=false commit -q -am slower, cwd: repo}
-      - fixture: {file: repo/program.txt, content: "alternate state 10ms 120ms"}
+      - fixture: {path: repo/program.txt, content: "alternate state 10ms 120ms"}
       - run:
           command: himorime compare --against main --quiet --format json --seed 42
           cwd: repo
@@ -71,7 +71,7 @@ scenarios:
   - name: legacy independent throughput settings fail validation
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: legacy
@@ -89,7 +89,7 @@ scenarios:
     only: {os: linux}
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: floor
@@ -118,7 +118,7 @@ scenarios:
     only: {os: linux}
     steps:
       - fixture:
-          file: repo/himorime.yaml
+          path: repo/himorime.yaml
           content: |
             version: "1"
             name: required floor budget

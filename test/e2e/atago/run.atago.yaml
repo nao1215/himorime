@@ -12,7 +12,7 @@ scenarios:
   - name: failed builds retain stdout diagnostics
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: build output
@@ -31,7 +31,7 @@ scenarios:
   - name: conflicting report outputs fail before commands run
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: conflicting outputs
@@ -43,19 +43,19 @@ scenarios:
               outputs:
                 - {format: json, path: report.txt}
                 - {format: csv, path: ./report.txt}
-      - fixture: {file: report.txt, content: "keep me"}
+      - fixture: {path: report.txt, content: "keep me"}
       - run: {command: himorime run --quiet}
       - assert:
           exit_code: 2
           stderr: {contains: "conflicts with report.outputs[0]"}
-          file: {path: report.txt, equals: "keep me"}
+          file: {path: report.txt, equals_bytes: "keep me"}
       - assert:
           file: {path: unexpected.txt, exists: false}
 
   - name: an unwritable report has a report-output diagnostic
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: report output
@@ -63,7 +63,7 @@ scenarios:
             benchmarks:
               - name: test
                 commands: {app: {command: [e2ehelper, exit, "0"]}}
-      - fixture: {file: report-blocker, content: "not a directory"}
+      - fixture: {path: report-blocker, content: "not a directory"}
       - run: {command: himorime run --quiet --format json --output report-blocker/result.json}
       - assert:
           exit_code: 4
@@ -72,9 +72,9 @@ scenarios:
   - name: suite reports do not follow links outside the suite directory
     skip: {os: windows}
     steps:
-      - fixture: {file: outside.txt, content: "keep me"}
+      - fixture: {path: outside.txt, content: "keep me"}
       - fixture:
-          file: suite/himorime.yaml
+          path: suite/himorime.yaml
           content: |
             version: "1"
             name: confined report
@@ -89,12 +89,12 @@ scenarios:
       - run: {command: himorime run --quiet suite}
       - assert:
           exit_code: 4
-          file: {path: outside.txt, equals: "keep me"}
+          file: {path: outside.txt, equals_bytes: "keep me"}
 
   - name: selection does not run or write reports for excluded suites
     steps:
       - fixture:
-          file: selected.yaml
+          path: selected.yaml
           content: |
             version: "1"
             name: selected
@@ -104,7 +104,7 @@ scenarios:
                 commands:
                   app: {command: [e2ehelper, exit, "0"]}
       - fixture:
-          file: excluded.yaml
+          path: excluded.yaml
           content: |
             version: "1"
             name: excluded
@@ -125,7 +125,7 @@ scenarios:
   - name: several commands form a table with a baseline-relative column
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: table
@@ -155,7 +155,7 @@ scenarios:
   - name: the JSON report keeps raw nanosecond samples, the environment and a schema version
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: json
@@ -191,7 +191,7 @@ scenarios:
   - name: CSV, Markdown and a job summary are written to files, not mixed into stdout
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: "formats | escaped"
@@ -227,7 +227,7 @@ scenarios:
   - name: a Markdown section of an existing page is updated and the rest of the page is kept
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: sections
@@ -247,7 +247,7 @@ scenarios:
               versions:
                 helper: [e2ehelper, print, "e2ehelper 1.0"]
       - fixture:
-          file: docs/compare.md
+          path: docs/compare.md
           content: |
             # Compare
 
@@ -291,7 +291,7 @@ scenarios:
           stderr:
             contains: ['docs/missing.md: section "speed": the file does not exist']
       - fixture:
-          file: docs/plain.md
+          path: docs/plain.md
           content: |
             # Plain
       - run:
@@ -303,7 +303,7 @@ scenarios:
       - assert:
           file:
             path: docs/plain.md
-            equals: "# Plain\n"
+            equals_bytes: "# Plain\n"
       - run:
           command: himorime run --quiet --format json --section speed
       - assert:
@@ -314,7 +314,7 @@ scenarios:
   - name: an exceeded absolute budget exits 1
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: budget
@@ -348,7 +348,7 @@ scenarios:
       API_TOKEN: e2e-token-value-123456
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: failing
@@ -387,7 +387,7 @@ scenarios:
   - name: a timeout stops the whole process tree and exits 4
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: timeout
@@ -420,7 +420,7 @@ scenarios:
   - name: tags and filters select the benchmarks that run
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: selection
@@ -456,10 +456,10 @@ scenarios:
   - name: stdin fixtures are reopened for every run and can be generated by setup
     steps:
       - fixture:
-          file: fixtures/three.txt
+          path: fixtures/three.txt
           content: "one\ntwo\nthree\n"
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: stdin
@@ -492,7 +492,7 @@ scenarios:
   - name: prepare_each recreates state before every run
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: prepare
@@ -521,7 +521,7 @@ scenarios:
   - name: cleanup runs after success, after a failed command, and after a failed setup
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: cleanup
@@ -558,7 +558,7 @@ scenarios:
     skip: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: interrupt
@@ -587,7 +587,7 @@ scenarios:
   - name: shell true runs a pipeline through the platform shell
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: shell
@@ -610,7 +610,7 @@ scenarios:
   - name: warm and cold caches measure differently
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: cache
@@ -640,7 +640,7 @@ scenarios:
   - name: adaptive runs stop between the minimum and the maximum
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: adaptive
@@ -669,7 +669,7 @@ scenarios:
   - name: the geometric mean needs every command in every case
     steps:
       - fixture:
-          file: complete.himorime.yaml
+          path: complete.himorime.yaml
           content: |
             version: "1"
             name: complete
@@ -686,7 +686,7 @@ scenarios:
                   a: {command: [e2ehelper, sleep, 1ms]}
                   b: {command: [e2ehelper, sleep, 30ms]}
       - fixture:
-          file: partial.himorime.yaml
+          path: partial.himorime.yaml
           content: |
             version: "1"
             name: partial
@@ -720,7 +720,7 @@ scenarios:
     skip: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: terminal
@@ -756,7 +756,7 @@ scenarios:
     only: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: terminal
@@ -776,7 +776,7 @@ scenarios:
   - name: stderr cannot be set on a benchmark that runs on a terminal
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: terminal
@@ -797,7 +797,7 @@ scenarios:
     skip: {os: windows}
     steps:
       - fixture:
-          file: himorime.yaml
+          path: himorime.yaml
           content: |
             version: "1"
             name: readonly
