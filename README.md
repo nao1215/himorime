@@ -68,7 +68,7 @@ himorime measures any command, including programs you did not write. The suites 
 go install github.com/nao1215/himorime@latest
 ```
 
-Homebrew: `brew install --cask nao1215/tap/himorime`. Arch Linux: `yay -S himorime-bin` from the [AUR](https://aur.archlinux.org/packages/himorime-bin). The [release page](https://github.com/nao1215/himorime/releases) has archives and Linux packages, and [setup-himorime](https://github.com/nao1215/setup-himorime) installs a release in GitHub Actions.
+Homebrew: `brew install --cask nao1215/tap/himorime`. Windows: `scoop bucket add nao1215 https://github.com/nao1215/scoop-bucket`, then `scoop install himorime`. Arch Linux: `yay -S himorime-bin` from the [AUR](https://aur.archlinux.org/packages/himorime-bin). The [release page](https://github.com/nao1215/himorime/releases) has archives and Linux packages, and [setup-himorime](https://github.com/nao1215/setup-himorime) installs a release in GitHub Actions.
 
 ## Testing
 

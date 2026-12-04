@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+
+- The README and the installation page list the Scoop bucket [nao1215/scoop-bucket](https://github.com/nao1215/scoop-bucket) for Windows. The documentation guard now counts `scoop install` as a published channel.
+
 ### Changed
 
 - Mutation testing runs gomagi instead of gremlins: pull requests mutate the lines they change and the weekly run fails below 90% for `internal/stats` and 86% for `internal/metric`, since gomagi applies eleven kinds of mutant where gremlins applied five.
