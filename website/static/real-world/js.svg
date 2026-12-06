@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title">
+<title id="title">js: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">count events in 5MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">node (baseline)</text>
+<path class="b" d="M150.0 35.0H538.6Q542.6 35.0 542.6 39.0V45.0Q542.6 49.0 538.6 49.0H150.0Z"><title>node: median 56.9 ms</title></path>
+<text class="v" x="548.6" y="46.0">56.9 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">bun</text>
+<path class="b" d="M150.0 59.0H374.2Q378.2 59.0 378.2 63.0V69.0Q378.2 73.0 374.2 73.0H150.0Z"><title>bun: median 33.0 ms</title></path>
+<text class="v" x="384.2" y="70.0">33.0 ms</text>
+<text class="l" x="140.0" y="94.0" text-anchor="end">deno</text>
+<path class="b" d="M150.0 83.0H586.0Q590.0 83.0 590.0 87.0V93.0Q590.0 97.0 586.0 97.0H150.0Z"><title>deno: median 63.7 ms</title></path>
+<text class="v" x="596.0" y="94.0">63.7 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="102.0"/>
+<text class="t" x="0" y="138.0">count events in 100MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">node (baseline)</text>
+<path class="b" d="M150.0 155.0H540.0Q544.0 155.0 544.0 159.0V165.0Q544.0 169.0 540.0 169.0H150.0Z"><title>node: median 607 ms</title></path>
+<text class="v" x="550.0" y="166.0">607 ms</text>
+<text class="l" x="140.0" y="190.0" text-anchor="end">bun</text>
+<path class="b" d="M150.0 179.0H409.8Q413.8 179.0 413.8 183.0V189.0Q413.8 193.0 409.8 193.0H150.0Z"><title>bun: median 406 ms</title></path>
+<text class="v" x="419.8" y="190.0">406 ms</text>
+<text class="l" x="140.0" y="214.0" text-anchor="end">deno</text>
+<path class="b" d="M150.0 203.0H586.0Q590.0 203.0 590.0 207.0V213.0Q590.0 217.0 586.0 217.0H150.0Z"><title>deno: median 678 ms</title></path>
+<text class="v" x="596.0" y="214.0">678 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="150.0" y2="222.0"/>
+<text class="t" x="0" y="258.0">count events in 100MiB of JSON Lines: peak RSS, median</text>
+<text class="l" x="140.0" y="286.0" text-anchor="end">node (baseline)</text>
+<path class="b" d="M150.0 275.0H493.1Q497.1 275.0 497.1 279.0V285.0Q497.1 289.0 493.1 289.0H150.0Z"><title>node: median 259 MiB</title></path>
+<text class="v" x="503.1" y="286.0">259 MiB</text>
+<text class="l" x="140.0" y="310.0" text-anchor="end">bun</text>
+<path class="b" d="M150.0 299.0H586.0Q590.0 299.0 590.0 303.0V309.0Q590.0 313.0 586.0 313.0H150.0Z"><title>bun: median 328 MiB</title></path>
+<text class="v" x="596.0" y="310.0">328 MiB</text>
+<text class="l" x="140.0" y="334.0" text-anchor="end">deno</text>
+<path class="b" d="M150.0 323.0H475.5Q479.5 323.0 479.5 327.0V333.0Q479.5 337.0 475.5 337.0H150.0Z"><title>deno: median 246 MiB</title></path>
+<text class="v" x="485.5" y="334.0">246 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="270.0" y2="342.0"/>
+</svg>

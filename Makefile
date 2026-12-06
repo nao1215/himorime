@@ -104,6 +104,14 @@ bench: ## Run the dogfood suite that measures himorime itself
 bench-docs: ## Regenerate the overhead table in website/content/metrics.md
 	go run -ldflags '$(LDFLAGS)' . run --quiet --filter '^collector overhead$$' --format markdown --output website/content/metrics.md --section overhead bench
 
+.PHONY: real-world-doc
+real-world-doc: ## Redraw the Real-world suites figures from the latest weekly third-party run (needs gh)
+	@set -e; run=$$(gh run list --workflow thirdparty.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'); \
+	dir=$$(mktemp -d); trap 'rm -rf "$$dir"' EXIT; \
+	gh run download "$$run" -n himorime-thirdparty-reports -D "$$dir"; \
+	go run ./scripts/realworld extract -run "$$run" "$$dir" website/data/realworld.json; \
+	go run ./scripts/realworld render website/data/realworld.json website/static/real-world
+
 .PHONY: check
 check: fmt vet lint test test-race e2e ## Run what CI runs, except the release and site jobs
 

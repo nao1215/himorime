@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 192" width="680" height="192" role="img" aria-labelledby="title">
+<title id="title">shell: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">start an interactive shell, run one command, exit: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">bash (baseline)</text>
+<path class="b" d="M150.0 35.0H586.0Q590.0 35.0 590.0 39.0V45.0Q590.0 49.0 586.0 49.0H150.0Z"><title>bash: median 4.9 ms</title></path>
+<text class="v" x="596.0" y="46.0">4.9 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">dash</text>
+<path class="b" d="M150.0 59.0H206.7Q210.7 59.0 210.7 63.0V69.0Q210.7 73.0 206.7 73.0H150.0Z"><title>dash: median 0.7 ms</title></path>
+<text class="v" x="216.7" y="70.0">0.7 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="78.0"/>
+<text class="t" x="0" y="114.0">run a loop of 100000 iterations typed into an interactive shell: latency, median</text>
+<text class="l" x="140.0" y="142.0" text-anchor="end">bash (baseline)</text>
+<path class="b" d="M150.0 131.0H586.0Q590.0 131.0 590.0 135.0V141.0Q590.0 145.0 586.0 145.0H150.0Z"><title>bash: median 218 ms</title></path>
+<text class="v" x="596.0" y="142.0">218 ms</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">dash</text>
+<path class="b" d="M150.0 155.0H294.4Q298.4 155.0 298.4 159.0V165.0Q298.4 169.0 294.4 169.0H150.0Z"><title>dash: median 73.4 ms</title></path>
+<text class="v" x="304.4" y="166.0">73.4 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="126.0" y2="174.0"/>
+</svg>

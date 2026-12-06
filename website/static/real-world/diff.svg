@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 288" width="680" height="288" role="img" aria-labelledby="title">
+<title id="title">diff: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">diff two 5MiB files: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">diff (baseline)</text>
+<path class="b" d="M150.0 35.0H355.2Q359.2 35.0 359.2 39.0V45.0Q359.2 49.0 355.2 49.0H150.0Z"><title>diff: median 15.8 ms</title></path>
+<text class="v" x="365.2" y="46.0">15.8 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">git</text>
+<path class="b" d="M150.0 59.0H586.0Q590.0 59.0 590.0 63.0V69.0Q590.0 73.0 586.0 73.0H150.0Z"><title>git: median 33.3 ms</title></path>
+<text class="v" x="596.0" y="70.0">33.3 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="78.0"/>
+<text class="t" x="0" y="114.0">diff two 100MiB files: latency, median</text>
+<text class="l" x="140.0" y="142.0" text-anchor="end">diff (baseline)</text>
+<path class="b" d="M150.0 131.0H397.9Q401.9 131.0 401.9 135.0V141.0Q401.9 145.0 397.9 145.0H150.0Z"><title>diff: median 444 ms</title></path>
+<text class="v" x="407.9" y="142.0">444 ms</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">git</text>
+<path class="b" d="M150.0 155.0H586.0Q590.0 155.0 590.0 159.0V165.0Q590.0 169.0 586.0 169.0H150.0Z"><title>git: median 776 ms</title></path>
+<text class="v" x="596.0" y="166.0">776 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="126.0" y2="174.0"/>
+<text class="t" x="0" y="210.0">diff two 100MiB files: peak RSS, median</text>
+<text class="l" x="140.0" y="238.0" text-anchor="end">diff (baseline)</text>
+<path class="b" d="M150.0 227.0H513.5Q517.5 227.0 517.5 231.0V237.0Q517.5 241.0 513.5 241.0H150.0Z"><title>diff: median 265 MiB</title></path>
+<text class="v" x="523.5" y="238.0">265 MiB</text>
+<text class="l" x="140.0" y="262.0" text-anchor="end">git</text>
+<path class="b" d="M150.0 251.0H586.0Q590.0 251.0 590.0 255.0V261.0Q590.0 265.0 586.0 265.0H150.0Z"><title>git: median 317 MiB</title></path>
+<text class="v" x="596.0" y="262.0">317 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="222.0" y2="270.0"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 288" width="680" height="288" role="img" aria-labelledby="title">
+<title id="title">sort: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">sort 5MiB of CSV by a numeric column: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">gnu (baseline)</text>
+<path class="b" d="M150.0 35.0H483.1Q487.1 35.0 487.1 39.0V45.0Q487.1 49.0 483.1 49.0H150.0Z"><title>gnu: median 51.0 ms</title></path>
+<text class="v" x="493.1" y="46.0">51.0 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">uutils</text>
+<path class="b" d="M150.0 59.0H586.0Q590.0 59.0 590.0 63.0V69.0Q590.0 73.0 586.0 73.0H150.0Z"><title>uutils: median 66.6 ms</title></path>
+<text class="v" x="596.0" y="70.0">66.6 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="78.0"/>
+<text class="t" x="0" y="114.0">sort 100MiB of CSV by a numeric column: latency, median</text>
+<text class="l" x="140.0" y="142.0" text-anchor="end">gnu (baseline)</text>
+<path class="b" d="M150.0 131.0H377.5Q381.5 131.0 381.5 135.0V141.0Q381.5 145.0 377.5 145.0H150.0Z"><title>gnu: median 1.49 s</title></path>
+<text class="v" x="387.5" y="142.0">1.49 s</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">uutils</text>
+<path class="b" d="M150.0 155.0H586.0Q590.0 155.0 590.0 159.0V165.0Q590.0 169.0 586.0 169.0H150.0Z"><title>uutils: median 2.82 s</title></path>
+<text class="v" x="596.0" y="166.0">2.82 s</text>
+<line class="a" x1="150.0" x2="150.0" y1="126.0" y2="174.0"/>
+<text class="t" x="0" y="210.0">sort 100MiB of CSV by a numeric column: peak RSS, median</text>
+<text class="l" x="140.0" y="238.0" text-anchor="end">gnu (baseline)</text>
+<path class="b" d="M150.0 227.0H538.6Q542.6 227.0 542.6 231.0V237.0Q542.6 241.0 538.6 241.0H150.0Z"><title>gnu: median 211 MiB</title></path>
+<text class="v" x="548.6" y="238.0">211 MiB</text>
+<text class="l" x="140.0" y="262.0" text-anchor="end">uutils</text>
+<path class="b" d="M150.0 251.0H586.0Q590.0 251.0 590.0 255.0V261.0Q590.0 265.0 586.0 265.0H150.0Z"><title>uutils: median 236 MiB</title></path>
+<text class="v" x="596.0" y="262.0">236 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="222.0" y2="270.0"/>
+</svg>

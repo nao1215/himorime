@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 288" width="680" height="288" role="img" aria-labelledby="title">
+<title id="title">cc: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">compile 64KiB of C: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">gcc (baseline)</text>
+<path class="b" d="M150.0 35.0H586.0Q590.0 35.0 590.0 39.0V45.0Q590.0 49.0 586.0 49.0H150.0Z"><title>gcc: median 743 ms</title></path>
+<text class="v" x="596.0" y="46.0">743 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">clang</text>
+<path class="b" d="M150.0 59.0H364.8Q368.8 59.0 368.8 63.0V69.0Q368.8 73.0 364.8 73.0H150.0Z"><title>clang: median 370 ms</title></path>
+<text class="v" x="374.8" y="70.0">370 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="78.0"/>
+<text class="t" x="0" y="114.0">compile 512KiB of C: latency, median</text>
+<text class="l" x="140.0" y="142.0" text-anchor="end">gcc (baseline)</text>
+<path class="b" d="M150.0 131.0H586.0Q590.0 131.0 590.0 135.0V141.0Q590.0 145.0 586.0 145.0H150.0Z"><title>gcc: median 6.71 s</title></path>
+<text class="v" x="596.0" y="142.0">6.71 s</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">clang</text>
+<path class="b" d="M150.0 155.0H324.5Q328.5 155.0 328.5 159.0V165.0Q328.5 169.0 324.5 169.0H150.0Z"><title>clang: median 2.72 s</title></path>
+<text class="v" x="334.5" y="166.0">2.72 s</text>
+<line class="a" x1="150.0" x2="150.0" y1="126.0" y2="174.0"/>
+<text class="t" x="0" y="210.0">compile 512KiB of C: peak RSS, median</text>
+<text class="l" x="140.0" y="238.0" text-anchor="end">gcc (baseline)</text>
+<path class="b" d="M150.0 227.0H586.0Q590.0 227.0 590.0 231.0V237.0Q590.0 241.0 586.0 241.0H150.0Z"><title>gcc: median 245 MiB</title></path>
+<text class="v" x="596.0" y="238.0">245 MiB</text>
+<text class="l" x="140.0" y="262.0" text-anchor="end">clang</text>
+<path class="b" d="M150.0 251.0H371.6Q375.6 251.0 375.6 255.0V261.0Q375.6 265.0 371.6 265.0H150.0Z"><title>clang: median 126 MiB</title></path>
+<text class="v" x="381.6" y="262.0">126 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="222.0" y2="270.0"/>
+</svg>

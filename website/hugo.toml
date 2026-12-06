@@ -88,6 +88,11 @@ target = "layouts"
 source = "assets"
 target = "assets"
 
+# Figures drawn by scripts/realworld from website/data/realworld.json.
+[[module.mounts]]
+source = "static"
+target = "static"
+
 # The logo, mounted as a processable asset so the layouts derive a sized hero
 # image, a social card and a favicon from the committed file at build time.
 [[module.mounts]]
