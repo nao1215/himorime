@@ -143,7 +143,7 @@ func TestImportedSymlinkRemovalPreservesTarget(t *testing.T) {
 		t.Skipf("symlinks unavailable: %v", err)
 	}
 	p, fail := f.runner.removeImported(config.Benchmark{MetricsFrom: "metrics.json"}, &sideState{side: f.side})
-	if fail != nil || p != link {
+	if fail != nil || !sameDirEntry(t, p, link) {
 		t.Fatalf("remove=%s %+v", p, fail)
 	}
 	if data, err := os.ReadFile(target); err != nil || string(data) != "keep" {
@@ -169,4 +169,19 @@ func TestImportedRejectsProducerSymlinkEscape(t *testing.T) {
 	if fail == nil || !strings.Contains(fail.Message, "outside") {
 		t.Fatalf("failure=%+v", fail)
 	}
+}
+
+// sameDirEntry compares two paths whose final element may no longer exist:
+// macOS reports temporary directories under /private and Windows may shorten
+// them, so the parent directories are resolved before comparing.
+func sameDirEntry(t *testing.T, a, b string) bool {
+	t.Helper()
+	resolve := func(p string) string {
+		dir, err := filepath.EvalSymlinks(filepath.Dir(p))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return filepath.Join(dir, filepath.Base(p))
+	}
+	return resolve(a) == resolve(b)
 }
