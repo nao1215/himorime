@@ -25,7 +25,7 @@ func TestDefinitionsAreComplete(t *testing.T) {
 			t.Errorf("lookup(%s) = %+v", d.Name, got)
 		}
 	}
-	if _, ok := lookup("heap"); ok {
+	if _, ok := Lookup("heap"); ok {
 		t.Fatal("lookup found an unknown metric")
 	}
 	var grouped int
@@ -329,8 +329,8 @@ func TestParseQuantity(t *testing.T) {
 	if v, u, err := ParseQuantity(KindRate, "5 records/s"); err != nil || v != 5 || u != "records" {
 		t.Errorf("rate = %v %v %v", v, u, err)
 	}
-	if _, _, err := ParseQuantity(KindPercent, "5%"); err == nil {
-		t.Error("a percent quantity was accepted")
+	if v, _, err := ParseQuantity(KindPercent, "5%"); err != nil || v != 5 {
+		t.Errorf("percent quantity = %v, %v", v, err)
 	}
 }
 

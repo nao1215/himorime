@@ -764,3 +764,19 @@ func TestDuration(t *testing.T) {
 		}
 	}
 }
+
+func TestImportedReferenceGenerated(t *testing.T) {
+	t.Parallel()
+	reference, err := Section("config-reference")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"`metrics_from`", "`imported`", "### regression.imported", "first run"} {
+		if !strings.Contains(reference, want) {
+			t.Errorf("generated reference lacks %q", want)
+		}
+	}
+	if strings.Count(reference, "`metrics_from`") != 2 {
+		t.Fatal("metrics_from must be documented in both defaults and benchmarks")
+	}
+}

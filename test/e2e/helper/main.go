@@ -35,7 +35,7 @@ func subcommand(name string) (func([]string) error, bool) {
 		"remove": remove, "require": require, "replace": replace, "consume": consume, "event": event,
 		"interrupt": interrupt, "burn": burn, "alloc": alloc, "records": records, "tree": tree,
 		"print": printOut, "getenv": getenv, "terminal": terminal, "pad": pad, "args-from": argsFrom, "json-schema": jsonSchema, "csv-shape": csvShape,
-		"capture-report": captureReport,
+		"capture-report": captureReport, "metrics": publishMetrics,
 	}[name]
 	return run, ok
 }

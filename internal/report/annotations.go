@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"io"
 	"strings"
-
-	"github.com/nao1215/himorime/internal/metric"
 )
 
 // Annotation titles. A title says at a glance whether the job failed because
@@ -67,7 +65,7 @@ func benchmarkAnnotations(sb *strings.Builder, file string, b Benchmark, c Comma
 		row := budgetView(c, bc)
 		annotate(sb, "error", TitleBudget, file, fmt.Sprintf("%s: %s budget %s, measured %s", label, row.metric, row.limit, row.actual))
 	}
-	for _, def := range metric.Defs() {
+	for _, def := range commandDefs(c) {
 		mc := c.Comparisons[string(def.Name)]
 		if mc == nil || mc.DerivedFrom != "" {
 			continue

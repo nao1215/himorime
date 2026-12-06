@@ -30,7 +30,7 @@ func TestLoadAppliesDefaults(t *testing.T) {
 		t.Errorf("command defaults = %+v", c)
 	}
 	metricDefault := MetricRegression{Metric: MetricMedian, MaxPercent: 10, Gate: true}
-	want := Regression{Confidence: 0.95, MinSamples: 10, MaxCV: 0.5, Pairing: PairingIndependent, Latency: metricDefault, CPU: metricDefault, Memory: metricDefault}
+	want := Regression{Confidence: 0.95, MinSamples: 10, MaxCV: 0.5, Pairing: PairingIndependent, Latency: metricDefault, CPU: metricDefault, Memory: metricDefault, Imported: metricDefault}
 	if !reflect.DeepEqual(b.Regression, want) {
 		t.Errorf("regression defaults = %+v, want %+v", b.Regression, want)
 	}
@@ -317,7 +317,7 @@ benchmarks:
 		{"bad tag", minimal("tags: [\"has space\"]"), "invalid name", "benchmarks[0].tags[0]"},
 		{"removed benchmark budget", minimal("budget: {tool: {median: \"< 20ms\"}}"), `unknown key "budget"`, "benchmarks[0].budget"},
 		{"bad budget", minimalCommandBudget("{latency: {median: \"20ms\"}}"), "invalid budget", "benchmarks[0].commands.tool.budget.latency.median"},
-		{"unknown budget metric", minimalCommandBudget("{bogus: {median: \"< 20ms\"}}"), `unknown key "bogus"`, "benchmarks[0].commands.tool.budget.bogus"},
+		{"unknown budget metric", minimalCommandBudget("{bogus: {median: \"< 20ms\"}}"), `budget on bogus requires metrics_from`, "benchmarks[0].commands.tool.budget.bogus.median"},
 		{"empty budget", minimalCommandBudget("{}"), "must contain at least 1 entry", "benchmarks[0].commands.tool.budget"},
 		{"absolute stdin", minimal("stdin: /etc/passwd"), "absolute paths are not allowed", "benchmarks[0].stdin"},
 		{"windows absolute stdin", minimal(`stdin: 'C:\data.txt'`), "absolute paths are not allowed", "benchmarks[0].stdin"},
@@ -665,12 +665,12 @@ func TestLoadRejectsMetrics(t *testing.T) {
 		{"unsupported aggregation", withMetrics("", "latency: {stddev: \"< 1ms\"}", ""), `unknown aggregation "stddev"`, "benchmarks[0].commands.tool.budget.latency.stddev"},
 		{"percentile 100", withMetrics("", "latency: {p100: \"< 1ms\"}", ""), `unknown aggregation "p100"`, "benchmarks[0].commands.tool.budget.latency.p100"},
 		{"percentile 0", withMetrics("", "latency: {p0: \"< 1ms\"}", ""), `unknown aggregation "p0"`, "benchmarks[0].commands.tool.budget.latency.p0"},
-		{"latency shorthand is removed", withMetrics("", "median: \"< 1s\"", ""), `unknown key "median"`, "benchmarks[0].commands.tool.budget.median"},
-		{"mean shorthand is removed", withMetrics("", "mean: \"< 1s\"", ""), `unknown key "mean"`, "benchmarks[0].commands.tool.budget.mean"},
-		{"min shorthand is removed", withMetrics("", "min: \"< 1s\"", ""), `unknown key "min"`, "benchmarks[0].commands.tool.budget.min"},
-		{"max shorthand is removed", withMetrics("", "max: \"< 1s\"", ""), `unknown key "max"`, "benchmarks[0].commands.tool.budget.max"},
-		{"nested cpu budget is removed", withMetrics("cpu: true", "cpu: {total: {median: \"<= 1s\"}}", ""), `unknown key "cpu"`, "benchmarks[0].commands.tool.budget.cpu"},
-		{"nested memory budget is removed", withMetrics("memory: true", "memory: {peak_rss: {max: \"<= 1MiB\"}}", ""), `unknown key "memory"`, "benchmarks[0].commands.tool.budget.memory"},
+		{"latency shorthand is removed", withMetrics("", "median: \"< 1s\"", ""), `expected a mapping, got a string`, "benchmarks[0].commands.tool.budget.median"},
+		{"mean shorthand is removed", withMetrics("", "mean: \"< 1s\"", ""), `expected a mapping, got a string`, "benchmarks[0].commands.tool.budget.mean"},
+		{"min shorthand is removed", withMetrics("", "min: \"< 1s\"", ""), `expected a mapping, got a string`, "benchmarks[0].commands.tool.budget.min"},
+		{"max shorthand is removed", withMetrics("", "max: \"< 1s\"", ""), `expected a mapping, got a string`, "benchmarks[0].commands.tool.budget.max"},
+		{"nested cpu budget is removed", withMetrics("cpu: true", "cpu: {total: {median: \"<= 1s\"}}", ""), `unknown aggregation "total"`, "benchmarks[0].commands.tool.budget.cpu.total"},
+		{"nested memory budget is removed", withMetrics("memory: true", "memory: {peak_rss: {max: \"<= 1MiB\"}}", ""), `unknown aggregation "peak_rss"`, "benchmarks[0].commands.tool.budget.memory.peak_rss"},
 		{"empty cpu budget", withMetrics("cpu: true", "cpu_total: {}", ""), "must contain at least 1 entry", "benchmarks[0].commands.tool.budget.cpu_total"},
 		{"regression for an unmeasured metric", withMetrics("", "", "peak_rss: {max_percent: 5}"), "regression.peak_rss is set but this benchmark does not measure memory", "benchmarks[0].regression.peak_rss"},
 		{"regression percent threshold", withMetrics("cpu: true", "", "cpu_total: {max_percent: 0}"), "percentage greater than 0", "benchmarks[0].regression.cpu_total.max_percent"},
@@ -873,7 +873,7 @@ func TestResolveHelperErrorsAndImplicitWorkUnit(t *testing.T) {
 		t.Fatalf("implicit work unit = %+v", w)
 	}
 	before := len(v.issues)
-	if _, ok := v.resolveBudget("tool", budgetEntry{metric: metric.Latency, agg: "unknown", expr: "< 1ms", path: path{"budget"}}, Metrics{}); ok || len(v.issues) != before+1 {
+	if _, ok := v.resolveBudget("tool", budgetEntry{metric: metric.Latency, agg: "unknown", expr: "< 1ms", path: path{"budget"}}, Metrics{}, false); ok || len(v.issues) != before+1 {
 		t.Fatalf("invalid aggregation issues = %+v", v.issues)
 	}
 }

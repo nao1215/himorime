@@ -127,8 +127,11 @@ func hasBudgets(s Suite) bool {
 
 // metricSummary returns a metric of a measurement, or nil.
 func metricSummary(m *Measurement, n metric.Name) *MetricSummary {
-	if m == nil || m.Metrics == nil {
+	if m == nil {
 		return nil
+	}
+	if ms := m.Imported[string(n)]; ms != nil {
+		return ms
 	}
 	return m.Metrics[string(n)]
 }
@@ -192,7 +195,7 @@ func statCell(m *Measurement, n metric.Name, pick func(*MetricStats) float64) st
 	if ms.Stats == nil {
 		return "-"
 	}
-	def := metric.MustLookup(n)
+	def := definition(n, ms.Unit)
 	v := pick(ms.Stats)
 	if ms.atFloor(v) {
 		return floorCell(ms.Floor)
@@ -267,7 +270,7 @@ type budgetRow struct {
 }
 
 func budgetView(c Command, bc BudgetCheck) budgetRow {
-	def := metric.MustLookup(metric.Name(bc.Metric))
+	def := definition(metric.Name(bc.Metric), bc.Unit)
 	unit := workUnitFromUnit(bc.Unit)
 	row := budgetRow{
 		metric: def.Label + " " + bc.Aggregation,
@@ -316,7 +319,7 @@ func comparisonView(mc *MetricComparison) comparisonRow {
 	if mc == nil {
 		return row
 	}
-	def := metric.MustLookup(metric.Name(mc.Metric))
+	def := definition(metric.Name(mc.Metric), mc.Unit)
 	unit := workUnitFromUnit(mc.Unit)
 	row.tolerance = formatMetricTolerance(mc)
 	if mc.Verdict == VerdictSkipped {
@@ -385,7 +388,7 @@ func comparedMetrics(s Suite) []metric.Def {
 		}
 	}
 	var out []metric.Def
-	for _, def := range metric.Defs() {
+	for _, def := range suiteDefs(s) {
 		if seen[string(def.Name)] || def.Name == metric.Latency {
 			out = append(out, def)
 		}
@@ -459,7 +462,7 @@ func commandNotes(mode Mode, b Benchmark, c Command) []string {
 		}
 	}
 	notes = append(notes, budgetNotes(label, c)...)
-	for _, def := range metric.Defs() {
+	for _, def := range commandDefs(c) {
 		mc := c.Comparisons[string(def.Name)]
 		if mc == nil {
 			continue
@@ -511,7 +514,7 @@ func budgetName(bc BudgetCheck) string {
 	if bc.Metric == string(metric.Latency) {
 		return bc.Aggregation
 	}
-	return metric.MustLookup(metric.Name(bc.Metric)).Label + " " + bc.Aggregation
+	return definition(metric.Name(bc.Metric), bc.Unit).Label + " " + bc.Aggregation
 }
 
 // unsupportedReason returns the reason a group was not measured on a side,

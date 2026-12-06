@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/nao1215/himorime/main/schema/metrics.schema.json",
+  "title": "himorime command-reported metrics, version 1",
+  "type": "object",
+  "required": [
+    "format",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "himorime-metrics/1"
+    },
+    "metrics": {
+      "description": "Names must be unique (checked by the loader).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+            "not": {
+              "enum": [
+                "latency",
+                "throughput",
+                "cpu_user",
+                "cpu_system",
+                "cpu_total",
+                "cpu_utilization",
+                "peak_rss"
+              ]
+            }
+          },
+          "kind": {
+            "enum": [
+              "duration",
+              "bytes",
+              "count",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.7976931348623157e+308
+          }
+        }
+      }
+    }
+  }
+}

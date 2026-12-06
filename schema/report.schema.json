@@ -236,7 +236,8 @@
             "latency",
             "throughput",
             "cpu",
-            "memory"
+            "memory",
+            "imported"
           ]
         }
       }
@@ -441,6 +442,15 @@
           "items": {
             "$ref": "#/definitions/budgetCheck"
           }
+        },
+        "imported_changes": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "added",
+              "removed"
+            ]
+          }
         }
       }
     },
@@ -504,6 +514,26 @@
         },
         "error": {
           "$ref": "#/definitions/error"
+        },
+        "imported": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+            "not": {
+              "enum": [
+                "latency",
+                "throughput",
+                "cpu_user",
+                "cpu_system",
+                "cpu_total",
+                "cpu_utilization",
+                "peak_rss"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/importedSummary"
+          }
         }
       }
     },
@@ -945,16 +975,14 @@
       "additionalProperties": false,
       "properties": {
         "metric": {
-          "enum": [
-            "latency",
-            "throughput",
-            "cpu_total",
-            "peak_rss"
-          ]
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
         },
         "derived_from": {
           "description": "Independent comparison supplying this verdict; derived comparisons do not gate or count again. Throughput is work divided by the selected latency statistic, with a reciprocal change and interval.",
-          "enum": ["latency"]
+          "enum": [
+            "latency"
+          ]
         },
         "statistic": {
           "description": "Compared statistic (of latency for a derived throughput comparison).",
@@ -1054,6 +1082,9 @@
         "gate": {
           "description": "Whether the verdict decides the command's result and the exit status. false (regression.<metric>.gate: false) reports the comparison for information only.",
           "type": "boolean"
+        },
+        "source": {
+          "const": "imported"
         }
       }
     },
@@ -1074,15 +1105,8 @@
       "additionalProperties": false,
       "properties": {
         "metric": {
-          "enum": [
-            "latency",
-            "throughput",
-            "cpu_user",
-            "cpu_system",
-            "cpu_total",
-            "cpu_utilization",
-            "peak_rss"
-          ]
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
         },
         "aggregation": {
           "description": "min, max, mean, median or pNN.",
@@ -1126,6 +1150,166 @@
         },
         "reason": {
           "type": "string"
+        }
+      }
+    },
+    "importedSummary": {
+      "description": "One metric of one measurement.",
+      "type": "object",
+      "required": [
+        "name",
+        "group",
+        "unit",
+        "better",
+        "scope",
+        "source",
+        "process_aggregation",
+        "status",
+        "reason",
+        "stats",
+        "samples",
+        "work",
+        "floor",
+        "samples_at_floor",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "not": {
+            "enum": [
+              "latency",
+              "throughput",
+              "cpu_user",
+              "cpu_system",
+              "cpu_total",
+              "cpu_utilization",
+              "peak_rss"
+            ]
+          }
+        },
+        "group": {
+          "const": "imported"
+        },
+        "unit": {
+          "description": "Canonical unit: ns for durations, bytes for memory, <work unit>/s for throughput, percent for CPU utilization.",
+          "type": "string"
+        },
+        "better": {
+          "const": "lower"
+        },
+        "scope": {
+          "const": "command"
+        },
+        "source": {
+          "const": "imported"
+        },
+        "process_aggregation": {
+          "description": "How the processes of the tree are combined into one value per run: none (not a per-process value), sum_of_waited_descendants (the command plus every descendant its parent waited for), sum_of_job_processes (every process ever in the job), max_of_single_process_peaks (the largest peak of any one process, not the peak of their combined memory), started_process_only (the started process; a run with descendants is unsupported).",
+          "enum": [
+            "none",
+            "sum_of_waited_descendants",
+            "sum_of_job_processes",
+            "max_of_single_process_peaks",
+            "started_process_only"
+          ]
+        },
+        "status": {
+          "description": "measured, not_requested, unsupported (the platform cannot measure it and metrics.unsupported is skip) or failed. Only a measured metric has stats and samples.",
+          "enum": [
+            "measured",
+            "not_requested",
+            "unsupported",
+            "failed"
+          ]
+        },
+        "reason": {
+          "description": "Why the metric is unsupported or failed.",
+          "type": "string"
+        },
+        "stats": {
+          "description": "Summary of the samples; null unless measured.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/metricStats"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "samples": {
+          "description": "One value per measured run in execution order, in unit.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "work": {
+          "description": "The declared work of throughput; null for other metrics or without throughput.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "value",
+            "file_size",
+            "unit",
+            "measured_min",
+            "measured_max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "description": "Declared work per run; null when file_size is used.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "file_size": {
+              "description": "Path whose size in bytes is the work, as written in the suite.",
+              "type": "string"
+            },
+            "unit": {
+              "description": "Unit of work.",
+              "type": "string"
+            },
+            "measured_min": {
+              "description": "Smallest work of a measured run, in unit; null when no run was measured.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "measured_max": {
+              "description": "Largest work of a measured run, in unit; null when no run was measured.",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "floor": {
+          "description": "peak_rss only: the largest peak RSS, in bytes, that the process starting the command already had before one of the runs. On Unix the kernel counts that process's peak as part of the command's, so a peak RSS at or below the floor only says the command used at most that much. 0 for other metrics and on Windows, which has no floor.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "samples_at_floor": {
+          "description": "peak_rss only: the runs whose peak RSS is at or below that run's floor; their true peak is unknown. 0 for other metrics.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "duration",
+            "bytes",
+            "count",
+            "percent"
+          ]
         }
       }
     }

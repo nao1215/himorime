@@ -18,19 +18,20 @@ type RawFile struct {
 
 // RawDefaults holds the settings every benchmark inherits.
 type RawDefaults struct {
-	Warmup     *int              `yaml:"warmup"`
-	Runs       *int              `yaml:"runs"`
-	MinRuns    *int              `yaml:"min_runs"`
-	MaxRuns    *int              `yaml:"max_runs"`
-	MinTime    *Duration         `yaml:"min_time"`
-	Timeout    *Duration         `yaml:"timeout"`
-	Cwd        *string           `yaml:"cwd"`
-	Env        map[string]string `yaml:"env"`
-	Stdout     *string           `yaml:"stdout"`
-	Stderr     *string           `yaml:"stderr"`
-	ExitCodes  []int             `yaml:"exit_codes"`
-	Metrics    *RawMetrics       `yaml:"metrics"`
-	Regression *RawRegression    `yaml:"regression"`
+	MetricsFrom *string           `yaml:"metrics_from"`
+	Warmup      *int              `yaml:"warmup"`
+	Runs        *int              `yaml:"runs"`
+	MinRuns     *int              `yaml:"min_runs"`
+	MaxRuns     *int              `yaml:"max_runs"`
+	MinTime     *Duration         `yaml:"min_time"`
+	Timeout     *Duration         `yaml:"timeout"`
+	Cwd         *string           `yaml:"cwd"`
+	Env         map[string]string `yaml:"env"`
+	Stdout      *string           `yaml:"stdout"`
+	Stderr      *string           `yaml:"stderr"`
+	ExitCodes   []int             `yaml:"exit_codes"`
+	Metrics     *RawMetrics       `yaml:"metrics"`
+	Regression  *RawRegression    `yaml:"regression"`
 }
 
 // RawExec is a build step or a hook.
@@ -44,6 +45,7 @@ type RawExec struct {
 
 // RawBenchmark is one benchmark case.
 type RawBenchmark struct {
+	MetricsFrom *string           `yaml:"metrics_from"`
 	Name        string            `yaml:"name"`
 	Description string            `yaml:"description"`
 	Tags        []string          `yaml:"tags"`
@@ -107,6 +109,7 @@ type RawWork struct {
 // compared. confidence, min_samples, max_cv, pairing and commands apply to
 // every independent metric; throughput derives its verdict from latency.
 type RawRegression struct {
+	Imported   *RawMetricRegression `yaml:"imported"`
 	Confidence *float64             `yaml:"confidence"`
 	MinSamples *int                 `yaml:"min_samples"`
 	MaxCV      *float64             `yaml:"max_cv"`

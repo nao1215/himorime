@@ -1,0 +1,7 @@
+version: "1"
+name: imported
+benchmarks:
+  - name: operations
+    metrics_from: ${workdir}/metrics.json
+    commands:
+      app: {command: [app], budget: {Open: {median: "<= 80ms"}}}
