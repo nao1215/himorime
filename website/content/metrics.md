@@ -151,6 +151,43 @@ A metric in a report always has a status:
 
 A missing value is never reported as zero. With the default `metrics.unsupported: fail`, himorime stops before building anything when the platform cannot measure a requested metric, and exits 6 if it finds out during a run. With `skip`, the metric is `unsupported`, its budgets and comparisons are `skipped`, and a passing command shows `PASS WITH SKIPS`. A `failed` metric exits 6 under either policy.
 
+## Metrics the command reports
+
+Some programs know numbers that an outside timer cannot see, such as the time of one step inside a GUI test or the memory of an application after a step. With `metrics_from`, the command writes them to a JSON file on every run, and himorime treats each one like a built-in metric: interleaved rounds, statistics, budgets, regression verdicts and every report format. Latency is still measured.
+
+```yaml
+benchmarks:
+  - name: viewer operations
+    metrics_from: ${workdir}/metrics.json
+    regression:
+      imported: {max_percent: 5%}
+    commands:
+      kago:
+        command: [kago, run, --metrics-out, "${workdir}/metrics.json", ops.kago.yaml]
+        budget:
+          open: {median: "<= 80ms"}
+```
+
+The file uses the format `himorime-metrics/1` ([schema](https://raw.githubusercontent.com/nao1215/himorime/main/schema/metrics.schema.json)):
+
+```json
+{
+  "format": "himorime-metrics/1",
+  "metrics": [
+    {"name": "open", "kind": "duration", "value": 41250000},
+    {"name": "rss_after_open", "kind": "bytes", "value": 183500800},
+    {"name": "frames", "kind": "count", "value": 3}
+  ]
+}
+```
+
+- `kind` is `duration` (nanoseconds), `bytes`, `count` or `percent`. Values are finite and not negative, and lower is better.
+- Names are lowercase, unique in the file, and cannot reuse a built-in metric name. Unknown fields are rejected.
+- himorime removes the file before every run, warmups included, and reads it after a successful run. A missing or invalid file fails that run with HMR6001.
+- Every run of a command must report the same names and kinds. Between revisions, names that only one side reports are listed as added or removed and do not fail the comparison.
+- `regression.imported` sets one tolerance for every reported metric. Budgets name them next to built-in metrics and are checked against the names of the first successful run of the working tree.
+- In the JSON report they sit under `imported` on each side, and their comparisons carry `source: imported`. The samples CSV lists them as ordinary rows.
+
 ## Overhead
 
 CPU time and peak RSS come from statistics the operating system keeps for an exited process, read after the measured interval; nothing samples the command while it runs. On Windows that is two system calls per run. Elsewhere, memory benchmarks add the [spawner](#the-floor): about a millisecond once and two messages per run, outside the measured interval.
