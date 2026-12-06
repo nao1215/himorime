@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title">
+<title id="title">json: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">extract one field from 5MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">jq (baseline)</text>
+<path class="b" d="M150.0 35.0H395.7Q399.7 35.0 399.7 39.0V45.0Q399.7 49.0 395.7 49.0H150.0Z"><title>jq: median 74.9 ms</title></path>
+<text class="v" x="405.7" y="46.0">74.9 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">gojq</text>
+<path class="b" d="M150.0 59.0H586.0Q590.0 59.0 590.0 63.0V69.0Q590.0 73.0 586.0 73.0H150.0Z"><title>gojq: median 132 ms</title></path>
+<text class="v" x="596.0" y="70.0">132 ms</text>
+<text class="l" x="140.0" y="94.0" text-anchor="end">jaq</text>
+<path class="b" d="M150.0 83.0H315.9Q319.9 83.0 319.9 87.0V93.0Q319.9 97.0 315.9 97.0H150.0Z"><title>jaq: median 51.0 ms</title></path>
+<text class="v" x="325.9" y="94.0">51.0 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="102.0"/>
+<text class="t" x="0" y="138.0">extract one field from 100MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">jq (baseline)</text>
+<path class="b" d="M150.0 155.0H395.8Q399.8 155.0 399.8 159.0V165.0Q399.8 169.0 395.8 169.0H150.0Z"><title>jq: median 1.46 s</title></path>
+<text class="v" x="405.8" y="166.0">1.46 s</text>
+<text class="l" x="140.0" y="190.0" text-anchor="end">gojq</text>
+<path class="b" d="M150.0 179.0H586.0Q590.0 179.0 590.0 183.0V189.0Q590.0 193.0 586.0 193.0H150.0Z"><title>gojq: median 2.56 s</title></path>
+<text class="v" x="596.0" y="190.0">2.56 s</text>
+<text class="l" x="140.0" y="214.0" text-anchor="end">jaq</text>
+<path class="b" d="M150.0 203.0H312.4Q316.4 203.0 316.4 207.0V213.0Q316.4 217.0 312.4 217.0H150.0Z"><title>jaq: median 970 ms</title></path>
+<text class="v" x="322.4" y="214.0">970 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="150.0" y2="222.0"/>
+<text class="t" x="0" y="258.0">extract one field from 100MiB of JSON Lines: peak RSS, median</text>
+<text class="l" x="140.0" y="286.0" text-anchor="end">jq (baseline)</text>
+<path class="b" d="M150.0 275.0H181.9Q185.9 275.0 185.9 279.0V285.0Q185.9 289.0 181.9 289.0H150.0Z"><title>jq: median 8.7 MiB</title></path>
+<text class="v" x="191.9" y="286.0">8.7 MiB</text>
+<text class="l" x="140.0" y="310.0" text-anchor="end">gojq</text>
+<path class="b" d="M150.0 299.0H190.6Q194.6 299.0 194.6 303.0V309.0Q194.6 313.0 190.6 313.0H150.0Z"><title>gojq: median 10.8 MiB</title></path>
+<text class="v" x="200.6" y="310.0">10.8 MiB</text>
+<text class="l" x="140.0" y="334.0" text-anchor="end">jaq</text>
+<path class="b" d="M150.0 323.0H586.0Q590.0 323.0 590.0 327.0V333.0Q590.0 337.0 586.0 337.0H150.0Z"><title>jaq: median 106 MiB</title></path>
+<text class="v" x="596.0" y="334.0">106 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="270.0" y2="342.0"/>
+</svg>

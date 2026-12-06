@@ -1,0 +1,562 @@
+{
+  "run": {
+    "id": "46876232930",
+    "date": "2026-12-02",
+    "os": "linux",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "himorime": "v0.0.0-20261202115658-60d9ca01a467"
+  },
+  "suites": [
+    {
+      "name": "awk",
+      "benchmarks": [
+        {
+          "name": "total a column of 5MiB of CSV per city",
+          "baseline": "gawk",
+          "programs": [
+            {
+              "name": "gawk",
+              "latency_ms": 39.535
+            },
+            {
+              "name": "mawk",
+              "latency_ms": 24.263
+            },
+            {
+              "name": "goawk",
+              "latency_ms": 35.461
+            }
+          ]
+        },
+        {
+          "name": "total a column of 100MiB of CSV per city",
+          "baseline": "gawk",
+          "programs": [
+            {
+              "name": "gawk",
+              "latency_ms": 765.812
+            },
+            {
+              "name": "mawk",
+              "latency_ms": 466.678
+            },
+            {
+              "name": "goawk",
+              "latency_ms": 635.019
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cc",
+      "benchmarks": [
+        {
+          "name": "compile 64KiB of C",
+          "baseline": "gcc",
+          "programs": [
+            {
+              "name": "gcc",
+              "latency_ms": 743.169,
+              "peak_rss_mib": 59.094
+            },
+            {
+              "name": "clang",
+              "latency_ms": 369.567,
+              "peak_rss_mib": 91.809
+            }
+          ]
+        },
+        {
+          "name": "compile 512KiB of C",
+          "baseline": "gcc",
+          "programs": [
+            {
+              "name": "gcc",
+              "latency_ms": 6708.131,
+              "peak_rss_mib": 244.996
+            },
+            {
+              "name": "clang",
+              "latency_ms": 2721.176,
+              "peak_rss_mib": 125.605
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "compression",
+      "benchmarks": [
+        {
+          "name": "compress 5MiB of JSON Lines",
+          "baseline": "gzip",
+          "programs": [
+            {
+              "name": "gzip",
+              "latency_ms": 39.645,
+              "peak_rss_mib": 8.621
+            },
+            {
+              "name": "bzip2",
+              "latency_ms": 295.375,
+              "peak_rss_mib": 8.643
+            },
+            {
+              "name": "xz",
+              "latency_ms": 142.976,
+              "peak_rss_mib": 8.688
+            }
+          ]
+        },
+        {
+          "name": "compress 100MiB of JSON Lines",
+          "baseline": "gzip",
+          "programs": [
+            {
+              "name": "gzip",
+              "latency_ms": 766.349,
+              "peak_rss_mib": 8.848
+            },
+            {
+              "name": "bzip2",
+              "latency_ms": 5886.851,
+              "peak_rss_mib": 8.902
+            },
+            {
+              "name": "xz",
+              "latency_ms": 2803.083,
+              "peak_rss_mib": 8.824
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "benchmarks": [
+        {
+          "name": "copy a tree of 80 files, 5MiB",
+          "baseline": "cp",
+          "programs": [
+            {
+              "name": "cp",
+              "latency_ms": 4.781
+            },
+            {
+              "name": "rsync",
+              "latency_ms": 50.072
+            }
+          ]
+        },
+        {
+          "name": "copy a tree of 1600 files, 100MiB",
+          "baseline": "cp",
+          "programs": [
+            {
+              "name": "cp",
+              "latency_ms": 52.637
+            },
+            {
+              "name": "rsync",
+              "latency_ms": 133.561
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "csv",
+      "benchmarks": [
+        {
+          "name": "select two columns from 5MiB of CSV on stdin",
+          "baseline": "mlr",
+          "programs": [
+            {
+              "name": "mlr",
+              "latency_ms": 77.284,
+              "peak_rss_mib": 143.457
+            },
+            {
+              "name": "qsv",
+              "latency_ms": 27.44,
+              "peak_rss_mib": 16.762
+            },
+            {
+              "name": "xan",
+              "latency_ms": 24.564,
+              "peak_rss_mib": 12.07
+            }
+          ]
+        },
+        {
+          "name": "select two columns from 100MiB of CSV on stdin",
+          "baseline": "mlr",
+          "programs": [
+            {
+              "name": "mlr",
+              "latency_ms": 939.911,
+              "peak_rss_mib": 462.516
+            },
+            {
+              "name": "qsv",
+              "latency_ms": 431.89,
+              "peak_rss_mib": 16.762
+            },
+            {
+              "name": "xan",
+              "latency_ms": 393.423,
+              "peak_rss_mib": 12.07
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diff",
+      "benchmarks": [
+        {
+          "name": "diff two 5MiB files",
+          "baseline": "diff",
+          "programs": [
+            {
+              "name": "diff",
+              "latency_ms": 15.818,
+              "peak_rss_mib": 15.34
+            },
+            {
+              "name": "git",
+              "latency_ms": 33.275,
+              "peak_rss_mib": 20.18
+            }
+          ]
+        },
+        {
+          "name": "diff two 100MiB files",
+          "baseline": "diff",
+          "programs": [
+            {
+              "name": "diff",
+              "latency_ms": 444.128,
+              "peak_rss_mib": 264.904
+            },
+            {
+              "name": "git",
+              "latency_ms": 775.797,
+              "peak_rss_mib": 317.146
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "js",
+      "benchmarks": [
+        {
+          "name": "count events in 5MiB of JSON Lines",
+          "baseline": "node",
+          "programs": [
+            {
+              "name": "node",
+              "latency_ms": 56.866,
+              "peak_rss_mib": 69.117
+            },
+            {
+              "name": "bun",
+              "latency_ms": 33.047,
+              "peak_rss_mib": 46.301
+            },
+            {
+              "name": "deno",
+              "latency_ms": 63.729,
+              "peak_rss_mib": 61.457
+            }
+          ]
+        },
+        {
+          "name": "count events in 100MiB of JSON Lines",
+          "baseline": "node",
+          "programs": [
+            {
+              "name": "node",
+              "latency_ms": 606.62,
+              "peak_rss_mib": 259.111
+            },
+            {
+              "name": "bun",
+              "latency_ms": 406.17,
+              "peak_rss_mib": 328.492
+            },
+            {
+              "name": "deno",
+              "latency_ms": 677.526,
+              "peak_rss_mib": 245.959
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "json",
+      "benchmarks": [
+        {
+          "name": "extract one field from 5MiB of JSON Lines",
+          "baseline": "jq",
+          "programs": [
+            {
+              "name": "jq",
+              "latency_ms": 74.908,
+              "peak_rss_mib": 6.703
+            },
+            {
+              "name": "gojq",
+              "latency_ms": 132.015,
+              "peak_rss_mib": 10.152
+            },
+            {
+              "name": "jaq",
+              "latency_ms": 50.972,
+              "peak_rss_mib": 11.674
+            }
+          ]
+        },
+        {
+          "name": "extract one field from 100MiB of JSON Lines",
+          "baseline": "jq",
+          "programs": [
+            {
+              "name": "jq",
+              "latency_ms": 1455.829,
+              "peak_rss_mib": 8.66
+            },
+            {
+              "name": "gojq",
+              "latency_ms": 2564.236,
+              "peak_rss_mib": 10.758
+            },
+            {
+              "name": "jaq",
+              "latency_ms": 969.979,
+              "peak_rss_mib": 106.098
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "benchmarks": [
+        {
+          "name": "search a tree of 80 files, 5MiB",
+          "baseline": "grep",
+          "programs": [
+            {
+              "name": "grep",
+              "latency_ms": 2.958
+            },
+            {
+              "name": "rg-j1",
+              "latency_ms": 2.705
+            },
+            {
+              "name": "rg",
+              "latency_ms": 3.596
+            }
+          ]
+        },
+        {
+          "name": "search a tree of 1600 files, 100MiB",
+          "baseline": "grep",
+          "programs": [
+            {
+              "name": "grep",
+              "latency_ms": 43.321
+            },
+            {
+              "name": "rg-j1",
+              "latency_ms": 36.484
+            },
+            {
+              "name": "rg",
+              "latency_ms": 17.853
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shell",
+      "benchmarks": [
+        {
+          "name": "start an interactive shell, run one command, exit",
+          "baseline": "bash",
+          "programs": [
+            {
+              "name": "bash",
+              "latency_ms": 4.923
+            },
+            {
+              "name": "dash",
+              "latency_ms": 0.679
+            }
+          ]
+        },
+        {
+          "name": "run a loop of 100000 iterations typed into an interactive shell",
+          "baseline": "bash",
+          "programs": [
+            {
+              "name": "bash",
+              "latency_ms": 217.608
+            },
+            {
+              "name": "dash",
+              "latency_ms": 73.387
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sort",
+      "benchmarks": [
+        {
+          "name": "sort 5MiB of CSV by a numeric column",
+          "baseline": "gnu",
+          "programs": [
+            {
+              "name": "gnu",
+              "latency_ms": 51.034,
+              "peak_rss_mib": 13.555
+            },
+            {
+              "name": "uutils",
+              "latency_ms": 66.609,
+              "peak_rss_mib": 21.9
+            }
+          ]
+        },
+        {
+          "name": "sort 100MiB of CSV by a numeric column",
+          "baseline": "gnu",
+          "programs": [
+            {
+              "name": "gnu",
+              "latency_ms": 1485.433,
+              "peak_rss_mib": 210.805
+            },
+            {
+              "name": "uutils",
+              "latency_ms": 2822.924,
+              "peak_rss_mib": 236.25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sql",
+      "benchmarks": [
+        {
+          "name": "count rows per city in 5MiB of CSV",
+          "baseline": "duckdb",
+          "programs": [
+            {
+              "name": "duckdb",
+              "latency_ms": 41.106,
+              "peak_rss_mib": 40.848
+            },
+            {
+              "name": "trdsql",
+              "latency_ms": 141.966,
+              "peak_rss_mib": 21.486
+            },
+            {
+              "name": "csvq",
+              "latency_ms": 181.899,
+              "peak_rss_mib": 110.092
+            },
+            {
+              "name": "sqly",
+              "latency_ms": 628.778,
+              "peak_rss_mib": 99.898
+            }
+          ]
+        },
+        {
+          "name": "count rows per city in 100MiB of CSV",
+          "baseline": "duckdb",
+          "programs": [
+            {
+              "name": "duckdb",
+              "latency_ms": 307.839,
+              "peak_rss_mib": 96.973
+            },
+            {
+              "name": "trdsql",
+              "latency_ms": 2791.512,
+              "peak_rss_mib": 21.877
+            },
+            {
+              "name": "csvq",
+              "latency_ms": 3648.181,
+              "peak_rss_mib": 1786.354
+            },
+            {
+              "name": "sqly",
+              "latency_ms": 12503.401,
+              "peak_rss_mib": 1422.871
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "yaml",
+      "benchmarks": [
+        {
+          "name": "convert 1MiB of YAML to JSON",
+          "baseline": "yq",
+          "programs": [
+            {
+              "name": "yq",
+              "latency_ms": 161.77,
+              "peak_rss_mib": 98.402
+            },
+            {
+              "name": "yj",
+              "latency_ms": 144.169,
+              "peak_rss_mib": 53.203
+            },
+            {
+              "name": "gojq",
+              "latency_ms": 101.745,
+              "peak_rss_mib": 45.648
+            }
+          ]
+        },
+        {
+          "name": "convert 10MiB of YAML to JSON",
+          "baseline": "yq",
+          "programs": [
+            {
+              "name": "yq",
+              "latency_ms": 1583.384,
+              "peak_rss_mib": 877.635
+            },
+            {
+              "name": "yj",
+              "latency_ms": 1402.278,
+              "peak_rss_mib": 508.865
+            },
+            {
+              "name": "gojq",
+              "latency_ms": 1003.288,
+              "peak_rss_mib": 419.549
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

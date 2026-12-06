@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 432" width="680" height="432" role="img" aria-labelledby="title">
+<title id="title">sql: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">count rows per city in 5MiB of CSV: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">duckdb (baseline)</text>
+<path class="b" d="M150.0 35.0H174.8Q178.8 35.0 178.8 39.0V45.0Q178.8 49.0 174.8 49.0H150.0Z"><title>duckdb: median 41.1 ms</title></path>
+<text class="v" x="184.8" y="46.0">41.1 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">trdsql</text>
+<path class="b" d="M150.0 59.0H245.3Q249.3 59.0 249.3 63.0V69.0Q249.3 73.0 245.3 73.0H150.0Z"><title>trdsql: median 142 ms</title></path>
+<text class="v" x="255.3" y="70.0">142 ms</text>
+<text class="l" x="140.0" y="94.0" text-anchor="end">csvq</text>
+<path class="b" d="M150.0 83.0H273.3Q277.3 83.0 277.3 87.0V93.0Q277.3 97.0 273.3 97.0H150.0Z"><title>csvq: median 182 ms</title></path>
+<text class="v" x="283.3" y="94.0">182 ms</text>
+<text class="l" x="140.0" y="118.0" text-anchor="end">sqly</text>
+<path class="b" d="M150.0 107.0H586.0Q590.0 107.0 590.0 111.0V117.0Q590.0 121.0 586.0 121.0H150.0Z"><title>sqly: median 629 ms</title></path>
+<text class="v" x="596.0" y="118.0">629 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="126.0"/>
+<text class="t" x="0" y="162.0">count rows per city in 100MiB of CSV: latency, median</text>
+<text class="l" x="140.0" y="190.0" text-anchor="end">duckdb (baseline)</text>
+<path class="b" d="M150.0 179.0H156.8Q160.8 179.0 160.8 183.0V189.0Q160.8 193.0 156.8 193.0H150.0Z"><title>duckdb: median 308 ms</title></path>
+<text class="v" x="166.8" y="190.0">308 ms</text>
+<text class="l" x="140.0" y="214.0" text-anchor="end">trdsql</text>
+<path class="b" d="M150.0 203.0H244.2Q248.2 203.0 248.2 207.0V213.0Q248.2 217.0 244.2 217.0H150.0Z"><title>trdsql: median 2.79 s</title></path>
+<text class="v" x="254.2" y="214.0">2.79 s</text>
+<text class="l" x="140.0" y="238.0" text-anchor="end">csvq</text>
+<path class="b" d="M150.0 227.0H274.4Q278.4 227.0 278.4 231.0V237.0Q278.4 241.0 274.4 241.0H150.0Z"><title>csvq: median 3.65 s</title></path>
+<text class="v" x="284.4" y="238.0">3.65 s</text>
+<text class="l" x="140.0" y="262.0" text-anchor="end">sqly</text>
+<path class="b" d="M150.0 251.0H586.0Q590.0 251.0 590.0 255.0V261.0Q590.0 265.0 586.0 265.0H150.0Z"><title>sqly: median 12.50 s</title></path>
+<text class="v" x="596.0" y="262.0">12.50 s</text>
+<line class="a" x1="150.0" x2="150.0" y1="174.0" y2="270.0"/>
+<text class="t" x="0" y="306.0">count rows per city in 100MiB of CSV: peak RSS, median</text>
+<text class="l" x="140.0" y="334.0" text-anchor="end">duckdb (baseline)</text>
+<path class="b" d="M150.0 323.0H169.9Q173.9 323.0 173.9 327.0V333.0Q173.9 337.0 169.9 337.0H150.0Z"><title>duckdb: median 97.0 MiB</title></path>
+<text class="v" x="179.9" y="334.0">97.0 MiB</text>
+<text class="l" x="140.0" y="358.0" text-anchor="end">trdsql</text>
+<path class="b" d="M150.0 347.0H152.7Q155.4 347.0 155.4 349.7V358.3Q155.4 361.0 152.7 361.0H150.0Z"><title>trdsql: median 21.9 MiB</title></path>
+<text class="v" x="161.4" y="358.0">21.9 MiB</text>
+<text class="l" x="140.0" y="382.0" text-anchor="end">csvq</text>
+<path class="b" d="M150.0 371.0H586.0Q590.0 371.0 590.0 375.0V381.0Q590.0 385.0 586.0 385.0H150.0Z"><title>csvq: median 1786 MiB</title></path>
+<text class="v" x="596.0" y="382.0">1786 MiB</text>
+<text class="l" x="140.0" y="406.0" text-anchor="end">sqly</text>
+<path class="b" d="M150.0 395.0H496.5Q500.5 395.0 500.5 399.0V405.0Q500.5 409.0 496.5 409.0H150.0Z"><title>sqly: median 1423 MiB</title></path>
+<text class="v" x="506.5" y="406.0">1423 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="318.0" y2="414.0"/>
+</svg>

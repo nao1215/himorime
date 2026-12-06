@@ -2,7 +2,7 @@
 description: himorime measures the latency, throughput, CPU time and peak RSS of a command-line program from a YAML suite kept in your repository, checks budgets and fails CI when a change makes it worse.
 ---
 
-himorime measures how fast and how lean a command-line program is. Benchmarks, budgets and tolerances live in a `himorime.yaml` next to your code, and the same command runs on a laptop and in GitHub Actions. The exit status tells CI whether performance got worse.
+himorime measures how fast and how lean a command-line program is. Benchmarks, budgets and tolerances live in a `himorime.yaml` next to your code, and the same command runs on a laptop and in GitHub Actions. To compare two revisions, it runs them in alternating rounds on one machine, so runner noise hits both, and exits with 1 when a budget is exceeded or a regression is confirmed.
 
 ```console
 $ himorime compare --against main
@@ -26,6 +26,10 @@ It measures:
 - peak RSS: the largest resident memory of any process in the tree.
 
 Each metric can have absolute budgets (`p95 <= 100ms`, `>= 50MiB/s`, `<= 64MiB`) and a tolerance against a Git base revision, judged in the direction that is worse for it.
+
+![Median latency of jq, gojq and jaq at 5 MiB and 100 MiB, and their peak RSS at 100 MiB](real-world/json.svg)
+
+The figure comes from one of the [real-world suites](/real-world/), which measure third-party tools every week: jaq is the fastest of the three at 100 MiB, and the only one whose memory grows with the input.
 
 ## Where to go
 

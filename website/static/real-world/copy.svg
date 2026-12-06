@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 192" width="680" height="192" role="img" aria-labelledby="title">
+<title id="title">copy: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">copy a tree of 80 files, 5MiB: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">cp (baseline)</text>
+<path class="b" d="M150.0 35.0H188.0Q192.0 35.0 192.0 39.0V45.0Q192.0 49.0 188.0 49.0H150.0Z"><title>cp: median 4.8 ms</title></path>
+<text class="v" x="198.0" y="46.0">4.8 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">rsync</text>
+<path class="b" d="M150.0 59.0H586.0Q590.0 59.0 590.0 63.0V69.0Q590.0 73.0 586.0 73.0H150.0Z"><title>rsync: median 50.1 ms</title></path>
+<text class="v" x="596.0" y="70.0">50.1 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="78.0"/>
+<text class="t" x="0" y="114.0">copy a tree of 1600 files, 100MiB: latency, median</text>
+<text class="l" x="140.0" y="142.0" text-anchor="end">cp (baseline)</text>
+<path class="b" d="M150.0 131.0H319.4Q323.4 131.0 323.4 135.0V141.0Q323.4 145.0 319.4 145.0H150.0Z"><title>cp: median 52.6 ms</title></path>
+<text class="v" x="329.4" y="142.0">52.6 ms</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">rsync</text>
+<path class="b" d="M150.0 155.0H586.0Q590.0 155.0 590.0 159.0V165.0Q590.0 169.0 586.0 169.0H150.0Z"><title>rsync: median 134 ms</title></path>
+<text class="v" x="596.0" y="166.0">134 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="126.0" y2="174.0"/>
+</svg>

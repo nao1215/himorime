@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title">
+<title id="title">compression: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">compress 5MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">gzip (baseline)</text>
+<path class="b" d="M150.0 35.0H205.1Q209.1 35.0 209.1 39.0V45.0Q209.1 49.0 205.1 49.0H150.0Z"><title>gzip: median 39.6 ms</title></path>
+<text class="v" x="215.1" y="46.0">39.6 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">bzip2</text>
+<path class="b" d="M150.0 59.0H586.0Q590.0 59.0 590.0 63.0V69.0Q590.0 73.0 586.0 73.0H150.0Z"><title>bzip2: median 295 ms</title></path>
+<text class="v" x="596.0" y="70.0">295 ms</text>
+<text class="l" x="140.0" y="94.0" text-anchor="end">xz</text>
+<path class="b" d="M150.0 83.0H359.0Q363.0 83.0 363.0 87.0V93.0Q363.0 97.0 359.0 97.0H150.0Z"><title>xz: median 143 ms</title></path>
+<text class="v" x="369.0" y="94.0">143 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="102.0"/>
+<text class="t" x="0" y="138.0">compress 100MiB of JSON Lines: latency, median</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">gzip (baseline)</text>
+<path class="b" d="M150.0 155.0H203.3Q207.3 155.0 207.3 159.0V165.0Q207.3 169.0 203.3 169.0H150.0Z"><title>gzip: median 766 ms</title></path>
+<text class="v" x="213.3" y="166.0">766 ms</text>
+<text class="l" x="140.0" y="190.0" text-anchor="end">bzip2</text>
+<path class="b" d="M150.0 179.0H586.0Q590.0 179.0 590.0 183.0V189.0Q590.0 193.0 586.0 193.0H150.0Z"><title>bzip2: median 5.89 s</title></path>
+<text class="v" x="596.0" y="190.0">5.89 s</text>
+<text class="l" x="140.0" y="214.0" text-anchor="end">xz</text>
+<path class="b" d="M150.0 203.0H355.5Q359.5 203.0 359.5 207.0V213.0Q359.5 217.0 355.5 217.0H150.0Z"><title>xz: median 2.80 s</title></path>
+<text class="v" x="365.5" y="214.0">2.80 s</text>
+<line class="a" x1="150.0" x2="150.0" y1="150.0" y2="222.0"/>
+<text class="t" x="0" y="258.0">compress 100MiB of JSON Lines: peak RSS, median</text>
+<text class="l" x="140.0" y="286.0" text-anchor="end">gzip (baseline)</text>
+<path class="b" d="M150.0 275.0H583.3Q587.3 275.0 587.3 279.0V285.0Q587.3 289.0 583.3 289.0H150.0Z"><title>gzip: median 8.8 MiB</title></path>
+<text class="v" x="593.3" y="286.0">8.8 MiB</text>
+<text class="l" x="140.0" y="310.0" text-anchor="end">bzip2</text>
+<path class="b" d="M150.0 299.0H586.0Q590.0 299.0 590.0 303.0V309.0Q590.0 313.0 586.0 313.0H150.0Z"><title>bzip2: median 8.9 MiB</title></path>
+<text class="v" x="596.0" y="310.0">8.9 MiB</text>
+<text class="l" x="140.0" y="334.0" text-anchor="end">xz</text>
+<path class="b" d="M150.0 323.0H582.1Q586.1 323.0 586.1 327.0V333.0Q586.1 337.0 582.1 337.0H150.0Z"><title>xz: median 8.8 MiB</title></path>
+<text class="v" x="592.1" y="334.0">8.8 MiB</text>
+<line class="a" x1="150.0" x2="150.0" y1="270.0" y2="342.0"/>
+</svg>

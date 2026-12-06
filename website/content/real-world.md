@@ -12,6 +12,8 @@ $ himorime run bench/thirdparty/json
 
 [thirdparty.yml](https://github.com/nao1215/himorime/blob/main/.github/workflows/thirdparty.yml) runs them weekly on a pinned runner and puts the numbers in its job summary and artifact. No suite carries a budget, so the job fails only when a tool cannot be installed, a command exits non-zero, or himorime reports an error.
 
+Each figure shows medians from the weekly run of 2026-12-02 ([run 46876232930](https://github.com/nao1215/himorime/actions/runs/46876232930)) on an Intel Xeon 6975P-C runner. `make real-world-doc` draws them again from the latest weekly run.
+
 Common to every suite:
 
 - [bench/thirdparty/gen](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/gen) writes the inputs from a fixed seed, in a small size where start-up dominates and a large one where the work dominates.
@@ -43,11 +45,15 @@ Write `.user.id` of every line of JSON Lines, compact (`-c`), with the same filt
 
 Baseline: jq. Suite: [bench/thirdparty/json](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/json)
 
+![Median latency of each program in the json suite, and peak RSS where it is measured](json.svg)
+
 ## Compression tools
 
 Compress JSON Lines with gzip, bzip2 and xz, one worker where the tool has the option. Setup decompresses each output and compares it with the input. The formats differ, so size, CPU time and peak RSS describe the format, not which tool is better.
 
 Baseline: gzip. Suite: [bench/thirdparty/compression](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/compression)
+
+![Median latency of each program in the compression suite, and peak RSS where it is measured](compression.svg)
 
 ## Text search
 
@@ -55,11 +61,15 @@ Print every line containing `ERROR` as `path:line:text` from a tree of 64KiB log
 
 Baseline: GNU grep. Suite: [bench/thirdparty/search](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/search)
 
+![Median latency of each program in the search suite, and peak RSS where it is measured](search.svg)
+
 ## Tree copy
 
 `cp -R tree dest` and `rsync -r tree/ dest` on 80 and 1600 files. `prepare_each` removes `dest` before every run, outside the measured time, and setup checks each copy with `diff -r`. rsync's own forked processes are counted. Neither tool syncs, so the numbers describe the page cache. Peak RSS is not measured.
 
 Baseline: cp. Suite: [bench/thirdparty/copy](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/copy)
+
+![Median latency of each program in the copy suite, and peak RSS where it is measured](copy.svg)
 
 ## CSV processors
 
@@ -67,11 +77,15 @@ Read CSV on `stdin` and write its `id` and `note` columns (`mlr --csv cut -o -f 
 
 Baseline: Miller. Suite: [bench/thirdparty/csv](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/csv)
 
+![Median latency of each program in the csv suite, and peak RSS where it is measured](csv.svg)
+
 ## SQL over CSV
 
 Run `SELECT city, count(*) AS n ... GROUP BY city ORDER BY city` over CSV and write CSV with a header, at 5MiB and 100MiB. DuckDB gets `SET threads=1` and csvq `--cpu 1`. `HOME` and `TMPDIR` point into the working directory, because DuckDB reads `~/.duckdbrc`, trdsql reads a `config.json`, and sqly writes a history even with `--sql`. Peak RSS separates them: trdsql imports into an on-disk SQLite table, sqly into an in-memory one, csvq reads the file into memory, and DuckDB scans it.
 
 Baseline: DuckDB; sqly, by himorime's author, is measured like the others. Suite: [bench/thirdparty/sql](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/sql)
+
+![Median latency of each program in the sql suite, and peak RSS where it is measured](sql.svg)
 
 ## Diff tools
 
@@ -79,11 +93,15 @@ Write the unified diff of two JSON Lines files that differ on every hundredth li
 
 Baseline: GNU diff; on macOS `diff` is not GNU diff, and the report says which one ran. Suite: [bench/thirdparty/diff](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/diff)
 
+![Median latency of each program in the diff suite, and peak RSS where it is measured](diff.svg)
+
 ## YAML to JSON
 
 Convert one YAML document on `stdin` to compact JSON (`yq -M -o=json -I=0`, `yj -yj`, `gojq --yaml-input -c`), at 1MiB and 10MiB, because every tool holds the document in memory many times over. The input quotes its timestamps and has no leading-zero numbers, which the tools read differently. gojq sorts keys, so setup normalizes each output with `jq -S -c`, which is not measured.
 
 Baseline: yq. Suite: [bench/thirdparty/yaml](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/yaml)
+
+![Median latency of each program in the yaml suite, and peak RSS where it is measured](yaml.svg)
 
 ## awk interpreters
 
@@ -91,11 +109,15 @@ Run [sum.awk](https://github.com/nao1215/himorime/blob/main/bench/thirdparty/awk
 
 Baseline: GNU awk. Suite: [bench/thirdparty/awk](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/awk)
 
+![Median latency of each program in the awk suite, and peak RSS where it is measured](awk.svg)
+
 ## sort
 
 Sort CSV by its amount column (`-t , -k 4,4n`, `--parallel=1`, `LC_ALL=C`), at 5MiB and 100MiB. Ubuntu installs uutils coreutils, a Rust reimplementation, as `sort` from 25.10 on, so the suite runs uutils as `coreutils sort` and setup checks that `sort --version` names GNU coreutils. Otherwise it could compare uutils with itself and pass.
 
 Baseline: GNU sort. Suite: [bench/thirdparty/sort](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/sort)
+
+![Median latency of each program in the sort suite, and peak RSS where it is measured](sort.svg)
 
 ## Interactive shells
 
@@ -103,14 +125,20 @@ Start `bash --norc --noprofile -i` and `dash -i` on an 80 by 24 pseudo-terminal,
 
 Baseline: bash. dash cannot print its version, so the report records its path. `terminal: true` is not available on Windows. Suite: [bench/thirdparty/shell](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/shell)
 
+![Median latency of each program in the shell suite, and peak RSS where it is measured](shell.svg)
+
 ## C compilers
 
 Compile and link one generated C file with `-O2`, at about 64KiB and 512KiB of source. A compile takes seconds, so the suite uses `runs: 5` after one warmup and a five-minute `timeout`. Setup builds and runs both executables and compares what they print. gcc runs its assembler and linker as separate processes, and peak RSS is that of the largest one.
 
 Baseline: GCC. Suite: [bench/thirdparty/cc](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/cc)
 
+![Median latency of each program in the cc suite, and peak RSS where it is measured](cc.svg)
+
 ## JavaScript runtimes
 
 Run [count.mjs](https://github.com/nao1215/himorime/blob/main/bench/thirdparty/js/count.mjs) over JSON Lines with Node.js, Bun and Deno, at 5MiB and 100MiB. `HOME` and `DENO_DIR` point into the working directory, `DENO_NO_UPDATE_CHECK` is set and `NODE_OPTIONS` is empty, so each benchmark starts with an empty cache that warmup fills. Deno gets `--allow-read` and `--no-config`. The module reads the whole file into one string, so peak RSS follows the input size.
 
 Baseline: Node.js. Suite: [bench/thirdparty/js](https://github.com/nao1215/himorime/tree/main/bench/thirdparty/js)
+
+![Median latency of each program in the js suite, and peak RSS where it is measured](js.svg)

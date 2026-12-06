@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" width="680" height="240" role="img" aria-labelledby="title">
+<title id="title">search: median latency and peak RSS of each program</title>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;fill:#191919}
+.t{font-size:13px;font-weight:600}.l{font-size:12px}.v{font-size:12px;fill:#666666}
+.b{fill:#257de0}.a{stroke:#c2c2c2;stroke-width:1}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.v{fill:#9c9c9c}.b{fill:#338ced}.a{stroke:#474747}}
+</style>
+<text class="t" x="0" y="18.0">search a tree of 80 files, 5MiB: latency, median</text>
+<text class="l" x="140.0" y="46.0" text-anchor="end">grep (baseline)</text>
+<path class="b" d="M150.0 35.0H507.9Q511.9 35.0 511.9 39.0V45.0Q511.9 49.0 507.9 49.0H150.0Z"><title>grep: median 3.0 ms</title></path>
+<text class="v" x="517.9" y="46.0">3.0 ms</text>
+<text class="l" x="140.0" y="70.0" text-anchor="end">rg-j1</text>
+<path class="b" d="M150.0 59.0H477.0Q481.0 59.0 481.0 63.0V69.0Q481.0 73.0 477.0 73.0H150.0Z"><title>rg-j1: median 2.7 ms</title></path>
+<text class="v" x="487.0" y="70.0">2.7 ms</text>
+<text class="l" x="140.0" y="94.0" text-anchor="end">rg</text>
+<path class="b" d="M150.0 83.0H586.0Q590.0 83.0 590.0 87.0V93.0Q590.0 97.0 586.0 97.0H150.0Z"><title>rg: median 3.6 ms</title></path>
+<text class="v" x="596.0" y="94.0">3.6 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="30.0" y2="102.0"/>
+<text class="t" x="0" y="138.0">search a tree of 1600 files, 100MiB: latency, median</text>
+<text class="l" x="140.0" y="166.0" text-anchor="end">grep (baseline)</text>
+<path class="b" d="M150.0 155.0H586.0Q590.0 155.0 590.0 159.0V165.0Q590.0 169.0 586.0 169.0H150.0Z"><title>grep: median 43.3 ms</title></path>
+<text class="v" x="596.0" y="166.0">43.3 ms</text>
+<text class="l" x="140.0" y="190.0" text-anchor="end">rg-j1</text>
+<path class="b" d="M150.0 179.0H516.6Q520.6 179.0 520.6 183.0V189.0Q520.6 193.0 516.6 193.0H150.0Z"><title>rg-j1: median 36.5 ms</title></path>
+<text class="v" x="526.6" y="190.0">36.5 ms</text>
+<text class="l" x="140.0" y="214.0" text-anchor="end">rg</text>
+<path class="b" d="M150.0 203.0H327.3Q331.3 203.0 331.3 207.0V213.0Q331.3 217.0 327.3 217.0H150.0Z"><title>rg: median 17.9 ms</title></path>
+<text class="v" x="337.3" y="214.0">17.9 ms</text>
+<line class="a" x1="150.0" x2="150.0" y1="150.0" y2="222.0"/>
+</svg>
