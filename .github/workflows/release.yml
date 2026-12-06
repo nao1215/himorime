@@ -9,7 +9,6 @@ on:
 #                        including the SLSA provenance
 #   id-token: write      keyless cosign signing and provenance through OIDC
 #   attestations: write  publish the build provenance
-#   pages: write         deploy the documentation site
 permissions:
   contents: read
 
@@ -140,21 +139,3 @@ jobs:
                                           --source-tag "$GITHUB_REF_NAME" \
                                           "$fn"
           done <<<"$checksums"
-
-  website:
-    needs: goreleaser
-    uses: ./.github/workflows/website.yml
-
-  deploy-pages:
-    needs: website
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

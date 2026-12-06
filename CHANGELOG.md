@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- The documentation site is published from every push to main instead of only from a release, so it matches the README on GitHub. The real-world page shows the weekly medians as figures.
 - Mutation testing runs gomagi instead of gremlins: pull requests mutate the lines they change and the weekly run fails below 90% for `internal/stats` and 86% for `internal/metric`, since gomagi applies eleven kinds of mutant where gremlins applied five.
 
 ## [0.6.1] - 2026-11-19
