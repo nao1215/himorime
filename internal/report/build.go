@@ -198,9 +198,10 @@ func measurement(m *runner.Measurement, cfg config.Benchmark, percentiles []metr
 		return nil
 	}
 	out := &Measurement{
-		Count:   len(m.Samples),
-		Warmups: m.Warmups,
-		Metrics: metricSummaries(m, cfg, percentiles),
+		Count:    len(m.Samples),
+		Warmups:  m.Warmups,
+		Metrics:  metricSummaries(m, cfg, percentiles),
+		Imported: importedSummaries(m, percentiles),
 	}
 	if m.Failure != nil {
 		out.Error = toError(m.Failure)
@@ -453,8 +454,11 @@ func compareMetrics(c *Command, br runner.BenchmarkResult, cfg config.Benchmark,
 	// future judging paths.
 	result := c.Result
 	c.Comparisons = map[string]*MetricComparison{}
-	for _, def := range metric.Defs() {
-		if !def.Comparable || def.Name == metric.Throughput || !cfg.Metrics.Collects(def.Group) {
+	for _, def := range commandDefs(*c) {
+		if !def.Comparable || def.Name == metric.Throughput || (def.Group != "imported" && !cfg.Metrics.Collects(def.Group)) {
+			continue
+		}
+		if def.Group == "imported" && !commonImported(c, def.Name) {
 			continue
 		}
 		mc := compareMetric(c, def, cfg, comparisonSeed(br.Benchmark.Name, c.Name, def.Name, seed))
@@ -475,7 +479,7 @@ func compareMetrics(c *Command, br runner.BenchmarkResult, cfg config.Benchmark,
 	if cfg.Metrics.Throughput != nil {
 		c.Comparisons[string(metric.Throughput)] = deriveThroughput(c, cfg)
 	}
-	c.Result = result
+	c.Result = worst(result, c.Result)
 }
 
 // deriveThroughput expresses the latency comparison in work per second. It
@@ -528,6 +532,9 @@ func reciprocalChange(percent float64) float64 {
 
 func compareMetric(c *Command, def metric.Def, cfg config.Benchmark, seed uint64) *MetricComparison {
 	reg, _ := cfg.Regression.For(def.Name)
+	if def.Group == "imported" && cfg.Regression.ImportedMinDifference != "" {
+		reg.MinDifference, _, _ = metric.ParseQuantity(def.Kind, cfg.Regression.ImportedMinDifference)
+	}
 	pairing := cfg.Regression.Pairing
 	if pairing == "" {
 		pairing = config.DefaultPairing
@@ -545,7 +552,10 @@ func compareMetric(c *Command, def metric.Def, cfg config.Benchmark, seed uint64
 		Pairing:            string(pairing),
 		Gate:               reg.Gate,
 	}
-	base, head := c.Base.Metrics[string(def.Name)], c.Head.Metrics[string(def.Name)]
+	base, head := metricSummary(c.Base, def.Name), metricSummary(c.Head, def.Name)
+	if def.Group == "imported" {
+		mc.Source = "imported"
+	}
 	for _, side := range []*MetricSummary{base, head} {
 		if side.Status != StatusMeasured {
 			mc.Verdict = VerdictSkipped
@@ -565,11 +575,16 @@ func compareMetric(c *Command, def metric.Def, cfg config.Benchmark, seed uint64
 		mc.Verdict, mc.Reason = VerdictSkipped, ReasonAtFloor
 		return mc
 	}
-	res := stats.Compare(raiseToFloor(base, baseAtFloor), raiseToFloor(head, headAtFloor), stats.CompareOptions{
+	baseValues, headValues := raiseToFloor(base, baseAtFloor), raiseToFloor(head, headAtFloor)
+	scale := 1.0
+	if def.Group == "imported" {
+		scale = importedScale(baseValues, headValues)
+	}
+	res := stats.Compare(scaledSamples(baseValues, scale), scaledSamples(headValues, scale), stats.CompareOptions{
 		Metric:         statistic,
 		HigherIsBetter: def.Better == metric.HigherIsBetter,
 		MaxPercent:     reg.MaxPercent,
-		MinDifference:  reg.MinDifference,
+		MinDifference:  reg.MinDifference / scale,
 		Confidence:     cfg.Regression.Confidence,
 		MinSamples:     cfg.Regression.MinSamples,
 		MaxCV:          cfg.Regression.MaxCV,
@@ -577,7 +592,7 @@ func compareMetric(c *Command, def metric.Def, cfg config.Benchmark, seed uint64
 		Seed:           seed,
 	})
 	if res.Base.Count > 0 && res.Head.Count > 0 {
-		b, h, d := res.BaseValue, res.HeadValue, res.Difference
+		b, h, d := res.BaseValue*scale, res.HeadValue*scale, res.Difference*scale
 		mc.Base, mc.Head, mc.Difference = &b, &h, &d
 	}
 	mc.ChangePercent = finite(res.Change)

@@ -80,7 +80,7 @@ type githubTables struct {
 }
 
 func (t *githubTables) addCommand(label string, c Command) {
-	for _, d := range metric.Defs() {
+	for _, d := range commandDefs(c) {
 		mc := c.Comparisons[string(d.Name)]
 		if mc == nil {
 			continue
@@ -112,7 +112,7 @@ func (t *githubTables) addCommand(label string, c Command) {
 			continue
 		}
 		t.addError(label, side.name, side.m.Error)
-		for _, d := range metric.Defs() {
+		for _, d := range commandDefs(c) {
 			ms := metricSummary(side.m, d.Name)
 			if ms == nil || ms.Status == StatusNotRequested {
 				continue
@@ -134,7 +134,7 @@ func (t *githubTables) rule(mc *MetricComparison) string {
 	if mc.DerivedFrom != "" {
 		return "from " + mc.DerivedFrom
 	}
-	d := metric.MustLookup(metric.Name(mc.Metric))
+	d := definition(metric.Name(mc.Metric), mc.Unit)
 	row := []string{mc.Statistic, metric.Format(d.Kind, mc.MinDifference, workUnitFromUnit(mc.Unit)), fmt.Sprintf("%.1f%%", mc.RequiredConfidence*100), fmt.Sprint(mc.MinSamples), fmt.Sprint(mc.MaxCV)}
 	return registerRow(t.rules, &t.ruleRows, "R", row)
 }

@@ -122,6 +122,8 @@ type EnvVar struct {
 
 // Benchmark is one resolved benchmark case.
 type Benchmark struct {
+	// MetricsFrom is the command-written metrics file, relative to the suite.
+	MetricsFrom string
 	Name        string
 	Description string
 	Tags        []string
@@ -248,6 +250,8 @@ type Work struct {
 
 // Budget is one absolute budget of one command.
 type Budget struct {
+	// Imported defers typing until the command reports its metric kind.
+	Imported    bool
 	Command     string
 	Metric      metric.Name
 	Aggregation metric.Aggregation
@@ -267,6 +271,9 @@ type Regression struct {
 	Latency  MetricRegression
 	CPU      MetricRegression
 	Memory   MetricRegression
+	Imported MetricRegression
+	// ImportedMinDifference is typed against every imported kind at runtime.
+	ImportedMinDifference string
 }
 
 // MetricRegression is the tolerance of one metric in a comparison.
@@ -292,6 +299,9 @@ func (r Regression) For(n metric.Name) (MetricRegression, bool) {
 	case metric.PeakRSS:
 		return r.Memory, true
 	case metric.Throughput, metric.CPUUser, metric.CPUSystem, metric.CPUUtilization:
+	}
+	if _, builtin := metric.Lookup(n); !builtin {
+		return r.Imported, true
 	}
 	return MetricRegression{}, false
 }

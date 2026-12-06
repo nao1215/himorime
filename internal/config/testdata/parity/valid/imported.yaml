@@ -1,0 +1,16 @@
+version: "1"
+name: imported
+defaults:
+  metrics_from: ${workdir}/metrics.json
+  regression:
+    imported: {statistic: mean, max_percent: 5%, gate: false}
+benchmarks:
+  - name: operations
+    commands:
+      app:
+        command: [app, --metrics-out, "${workdir}/metrics.json"]
+        budget:
+          open: {median: "<= 80ms"}
+          frames: {max: "< 10"}
+          rss_after_open: {p95: "<= 250MiB"}
+          load: {mean: "<= 80%"}

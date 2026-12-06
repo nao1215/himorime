@@ -1,0 +1,258 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nao1215/atago/main/schema/atago.schema.json
+version: "1"
+suite: {name: command reported metrics}
+defaults:
+  scenario:
+    env:
+      GIT_AUTHOR_NAME: himorime-e2e
+      GIT_AUTHOR_EMAIL: e2e@example.com
+      GIT_COMMITTER_NAME: himorime-e2e
+      GIT_COMMITTER_EMAIL: e2e@example.com
+      GIT_CONFIG_NOSYSTEM: "1"
+scenarios:
+  - name: imported values and built-in latency pass budgets in every format
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "frames", "kind": "count", "value": 3}, {"name": "rss", "kind": "bytes", "value": 1024}, {"name": "load", "kind": "percent", "value": 42}]}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json"]
+                    budget: {open: {p95: "<= 80ms"}, frames: {max: "< 4"}, rss: {median: "<= 1MiB"}, load: {mean: "<= 50%"}}
+      - run: {command: "himorime run --quiet --format json --output report.json"}
+      - assert: {exit_code: 0}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].result", equals: "pass"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.count", equals: 12}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.warmups", equals: 1}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.imported.open.kind", equals: "duration"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.imported.open.stats.median", equals: 10000000}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.metrics.latency.status", equals: "measured"}
+      - run: {command: "e2ehelper json-schema \"${env:HIMORIME_REPO}/schema/report.schema.json\" report.json"}
+      - assert: {exit_code: 0}
+      - run: {command: "himorime report --format table report.json"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "frames"]}}
+      - run: {command: "himorime report --format markdown report.json"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "frames"]}}
+      - run: {command: "himorime run --quiet --format github"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "frames"]}}
+      - run: {command: "himorime run --quiet --format csv"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "frames"]}}
+      - run: {command: "himorime run --quiet --format samples-csv"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["suite,benchmark,command,side,run,metric,unit,value\n", ",open,ns,", ",frames,count,"]}}
+  - name: invalid metrics file
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format":"wrong"}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json"]
+      - run: {command: "himorime run --quiet --format json --output report.json"}
+      - assert: {exit_code: 6}
+      - assert: {stderr: {contains: ["HMR6001", "himorime-metrics/1"]}}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].result", equals: "metric_error"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.count", equals: 0}
+  - name: missing metrics file
+    steps:
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "sleep", "0s"]
+      - run: {command: "himorime run --quiet --format json --output report.json"}
+      - assert: {exit_code: 6}
+      - assert: {stderr: {contains: ["HMR6001", "metrics.json"]}}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].result", equals: "metric_error"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.count", equals: 0}
+  - name: metric names cannot change after warmup
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "frames", "kind": "count", "value": 3}]}
+      - fixture:
+          path: next.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "close", "kind": "duration", "value": 10}]}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json", "$${workdir}/state", "$${root}/next.json"]
+      - run: {command: "himorime run --quiet --format json --output report.json"}
+      - assert: {exit_code: 6}
+      - assert: {stderr: {contains: ["HMR6001", "changed since the first run"]}}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].head.count", equals: 0}
+  - name: imported regression changes the exit status
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "frames", "kind": "count", "value": 3}]}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json"]
+      - run: {command: "git init"}
+      - assert: {exit_code: 0}
+      - run: {command: "git add ."}
+      - assert: {exit_code: 0}
+      - run: {command: "git commit -m base"}
+      - assert: {exit_code: 0}
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 20000000}, {"name": "frames", "kind": "count", "value": 3}]}
+      - run: {command: "himorime compare --against HEAD --quiet --format json --output report.json"}
+      - assert: {exit_code: 1}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].comparisons.open.verdict", equals: "regression"}
+      - run: {command: "e2ehelper json-schema \"${env:HIMORIME_REPO}/schema/report.schema.json\" report.json"}
+      - assert: {exit_code: 0}
+      - run: {command: "himorime report --format table report.json"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "REGRESSION"]}}
+  - name: added and removed metrics are informational
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "frames", "kind": "count", "value": 3}]}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json"]
+      - run: {command: "git init"}
+      - assert: {exit_code: 0}
+      - run: {command: "git add ."}
+      - assert: {exit_code: 0}
+      - run: {command: "git commit -m base"}
+      - assert: {exit_code: 0}
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "new_step", "kind": "count", "value": 2}]}
+      - run: {command: "himorime compare --against HEAD --quiet --format json --output report.json"}
+      - assert: {exit_code: 0}
+      - assert:
+          file:
+            path: report.json
+            json:
+              - {path: "$.suites[0].benchmarks[0].commands[0].comparisons.open.verdict", equals: "pass"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].imported_changes.new_step", equals: "added"}
+              - {path: "$.suites[0].benchmarks[0].commands[0].imported_changes.frames", equals: "removed"}
+      - run: {command: "e2ehelper json-schema \"${env:HIMORIME_REPO}/schema/report.schema.json\" report.json"}
+      - assert: {exit_code: 0}
+      - run: {command: "himorime report --format table report.json"}
+      - assert: {exit_code: 0}
+      - assert: {stdout: {contains: ["open", "imported", "ADDED", "REMOVED"]}}
+  - name: unknown imported budget fails on first head run
+    steps:
+      - fixture:
+          path: values.json
+          content: |
+            {"format": "himorime-metrics/1", "metrics": [{"name": "open", "kind": "duration", "value": 10000000}, {"name": "frames", "kind": "count", "value": 3}]}
+      - fixture:
+          path: himorime.yaml
+          content: |
+            version: "1"
+            name: imported
+            defaults: {warmup: 1, runs: 12, metrics_from: '$${workdir}/metrics.json'}
+            benchmarks:
+              - name: steps
+                regression:
+                  latency: {gate: false}
+                  imported: {statistic: median, max_percent: 5%}
+                commands:
+                  app:
+                    command: ["e2ehelper", "metrics", "$${root}/values.json", "$${workdir}/metrics.json"]
+                    budget: {typo: {median: "<= 80ms"}}
+      - run: {command: "himorime run --quiet --format json --output report.json"}
+      - assert: {exit_code: 6}
+      - assert: {stderr: {contains: ["HMR6001", "unknown imported metric", "typo"]}}

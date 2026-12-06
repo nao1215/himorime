@@ -114,6 +114,7 @@ func compactRunRows(target string, c Command) []compactRow {
 		}
 		rows = append(rows, compactRow{target: target, metric: compactMetricTitle(def.Name, "median"), value: value, result: label, verdict: result, reason: reason, order: compactOrder(result)})
 	}
+	rows = append(rows, importedCompactRows(target, c)...)
 	for _, bc := range c.Budgets {
 		v := budgetView(c, bc)
 		reason := bc.Reason
@@ -142,6 +143,7 @@ func compactComparisonRows(target string, c Command) []compactRow {
 		}
 		rows = append(rows, compactRow{target: target, metric: compactMetricTitle(def.Name, statistic), value: value, result: label, verdict: result, reason: reason, order: compactOrder(result)})
 	}
+	rows = append(rows, importedCompactRows(target, c)...)
 	for _, bc := range c.Budgets {
 		v := budgetView(c, bc)
 		rows = append(rows, compactRow{target: target, metric: v.metric, value: v.actual + " (limit " + v.limit + ")", result: v.label, verdict: v.result, reason: bc.Reason, order: compactOrder(v.result)})
@@ -155,7 +157,7 @@ func comparedMetricsForCommand(c Command) []metric.Def {
 		seen[name] = true
 	}
 	var out []metric.Def
-	for _, def := range metric.Defs() {
+	for _, def := range commandDefs(c) {
 		if seen[string(def.Name)] {
 			out = append(out, def)
 		}

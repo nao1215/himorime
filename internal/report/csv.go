@@ -131,7 +131,7 @@ func commandRows(mode Mode, s Suite, b Benchmark, c Command) [][]string {
 		if side.m.Error != nil {
 			rows = append(rows, newRow(s.Name, b.Name, c.Name, c.Result, recordError).set("side", side.name).setError(side.m.Error).row)
 		}
-		for _, def := range metric.Defs() {
+		for _, def := range commandDefs(c) {
 			rows = append(rows, statRows(s, b, c, side, def)...)
 		}
 	}
@@ -150,12 +150,15 @@ func commandRows(mode Mode, s Suite, b Benchmark, c Command) [][]string {
 		row := newRow(s.Name, b.Name, c.Name, c.Result, recordBudget).
 			set("side", "head").set("metric", bc.Metric).set("unit", bc.Unit).set("statistic", bc.Aggregation).
 			set("operator", bc.Operator).set("limit", floatCell(bc.Limit)).set("verdict", bc.Status).set("reason", bc.Reason)
+		if _, builtin := metric.Lookup(metric.Name(bc.Metric)); !builtin {
+			row.set("source", "imported")
+		}
 		if bc.Actual != nil {
 			row.set("value", floatCell(*bc.Actual))
 		}
 		rows = append(rows, row.row)
 	}
-	for _, def := range metric.Defs() {
+	for _, def := range commandDefs(c) {
 		mc := c.Comparisons[string(def.Name)]
 		if mc == nil {
 			continue
@@ -164,6 +167,7 @@ func commandRows(mode Mode, s Suite, b Benchmark, c Command) [][]string {
 			set("derived_from", mc.DerivedFrom).
 			set("metric", mc.Metric).set("unit", mc.Unit).set("statistic", mc.Statistic).
 			set("max_percent", floatCell(mc.MaxPercent)).set("verdict", mc.Verdict).set("gate", strconv.FormatBool(mc.Gate)).set("reason", mc.Reason)
+		row.set("source", mc.Source)
 		if mc.Verdict != VerdictSkipped {
 			row.set("change_percent", floatCell(mc.ChangePercent)).set("ci_low_percent", floatCell(mc.CILowPercent)).
 				set("ci_high_percent", floatCell(mc.CIHighPercent)).set("probability_regression", floatCell(mc.ProbRegression))
@@ -175,6 +179,7 @@ func commandRows(mode Mode, s Suite, b Benchmark, c Command) [][]string {
 		}
 		rows = append(rows, row.row)
 	}
+	rows = append(rows, importedChangeRows(s, b, c)...)
 	return rows
 }
 
@@ -258,7 +263,7 @@ func writeSideSamples(cw *csv.Writer, s Suite, b Benchmark, c Command, side side
 	if side.m == nil {
 		return nil
 	}
-	for _, def := range metric.Defs() {
+	for _, def := range commandDefs(c) {
 		ms := metricSummary(side.m, def.Name)
 		if ms == nil || ms.Status != StatusMeasured {
 			continue
@@ -276,4 +281,14 @@ func writeSideSamples(cw *csv.Writer, s Suite, b Benchmark, c Command, side side
 // a spreadsheet might misread.
 func floatCell(v float64) string {
 	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func importedChangeRows(s Suite, b Benchmark, c Command) [][]string {
+	var rows [][]string
+	for _, def := range commandDefs(c) {
+		if change := c.ImportedChanges[string(def.Name)]; change != "" {
+			rows = append(rows, newRow(s.Name, b.Name, c.Name, c.Result, "imported_change").set("metric", string(def.Name)).set("source", "imported").set("status", change).row)
+		}
+	}
+	return rows
 }

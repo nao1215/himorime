@@ -133,7 +133,9 @@ type Benchmark struct {
 
 // Command is one command of a benchmark.
 type Command struct {
-	Name string `json:"name"`
+	// ImportedChanges lists names present on only one revision.
+	ImportedChanges map[string]string `json:"imported_changes,omitempty"`
+	Name            string            `json:"name"`
 	// Command is the command as written in the suite, before variables were
 	// substituted, so no secret passed through ${env:NAME} appears.
 	Command  string       `json:"command"`
@@ -150,6 +152,7 @@ type Command struct {
 // Measurement is one command on one side. Every metric, latency included, is
 // described once, in its canonical unit, under Metrics.
 type Measurement struct {
+	Imported map[string]*MetricSummary `json:"imported,omitempty"`
 	// Count is the number of measured runs.
 	Count   int `json:"count"`
 	Warmups int `json:"warmups"`
@@ -169,6 +172,7 @@ const (
 
 // MetricSummary is one metric of one measurement.
 type MetricSummary struct {
+	Kind   string `json:"kind,omitempty"`
 	Name   string `json:"name"`
 	Group  string `json:"group"`
 	Unit   string `json:"unit"`
@@ -264,6 +268,7 @@ type Relative struct {
 
 // MetricComparison is the base/head judgement of one metric of one command.
 type MetricComparison struct {
+	Source string `json:"source,omitempty"`
 	Metric string `json:"metric"`
 	// DerivedFrom names the independent comparison supplying this verdict.
 	// Derived comparisons are informational and are not counted again.

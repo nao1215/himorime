@@ -25,7 +25,21 @@ func budgets(c *Command, cfg config.Benchmark) {
 }
 
 func evaluateBudget(c *Command, cfg config.Benchmark, bud config.Budget) BudgetCheck {
-	def := metric.MustLookup(bud.Metric)
+	def := definition(bud.Metric, "")
+	if bud.Imported {
+		if ms := metricSummary(c.Head, bud.Metric); ms != nil {
+			def = definition(bud.Metric, ms.Unit)
+		} else {
+			c.Result = worst(c.Result, ResultMetricError)
+			return BudgetCheck{Metric: string(bud.Metric), Aggregation: string(bud.Aggregation), Operator: "<=", Status: BudgetNoData, Reason: "no successful run reported this imported metric"}
+		}
+		th, err := metric.ParseThreshold(def.Kind, metric.LowerIsBetter, bud.Threshold.Raw)
+		if err != nil {
+			c.Result = worst(c.Result, ResultMetricError)
+			return BudgetCheck{Metric: string(bud.Metric), Aggregation: string(bud.Aggregation), Operator: "<=", Unit: def.Unit(""), Status: BudgetNoData, Reason: err.Error()}
+		}
+		bud.Threshold = th
+	}
 	check := BudgetCheck{
 		Metric:      string(bud.Metric),
 		Aggregation: string(bud.Aggregation),
@@ -36,7 +50,7 @@ func evaluateBudget(c *Command, cfg config.Benchmark, bud config.Budget) BudgetC
 	}
 	var ms *MetricSummary
 	if c.Head != nil {
-		ms = c.Head.Metrics[string(bud.Metric)]
+		ms = metricSummary(c.Head, bud.Metric)
 	}
 	switch {
 	case ms != nil && ms.Status == StatusUnsupported:
@@ -57,6 +71,9 @@ func evaluateBudget(c *Command, cfg config.Benchmark, bud config.Budget) BudgetC
 
 func measuredBudget(c *Command, check BudgetCheck, ms *MetricSummary, bud config.Budget) BudgetCheck {
 	actual, _ := stats.Aggregate(ms.Samples, bud.Aggregation)
+	if bud.Imported {
+		actual = importedAggregate(ms.Samples, bud.Aggregation)
+	}
 	check.Actual = &actual
 	if !ms.atFloor(actual) {
 		check.Pass = bud.Threshold.Allows(actual)

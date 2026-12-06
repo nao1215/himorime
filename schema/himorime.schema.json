@@ -90,6 +90,10 @@
         },
         "regression": {
           "$ref": "#/definitions/regression"
+        },
+        "metrics_from": {
+          "description": "Command-written himorime-metrics/1 JSON file; removed before every run, including warmups. Relative to the suite, or start with ${root}, ${head_root} or ${workdir}.",
+          "$ref": "#/definitions/pathTemplate"
         }
       }
     },
@@ -455,37 +459,42 @@
         "budget": {
           "description": "Absolute budgets for this command.",
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": {
+            "$ref": "#/definitions/importedBudgets"
+          },
           "minProperties": 1,
           "properties": {
             "latency": {
-          "description": "Latency budgets keyed by aggregation, such as {p95: \"<= 100ms\"}.",
+              "description": "Latency budgets keyed by aggregation, such as {p95: \"<= 100ms\"}.",
               "$ref": "#/definitions/durationBudgets"
             },
             "throughput": {
-          "description": "Throughput budgets keyed by aggregation. Needs metrics.throughput.work.",
+              "description": "Throughput budgets keyed by aggregation. Needs metrics.throughput.work.",
               "$ref": "#/definitions/rateBudgets"
             },
             "cpu_user": {
-          "description": "User CPU time budgets keyed by aggregation. Needs metrics.cpu.",
+              "description": "User CPU time budgets keyed by aggregation. Needs metrics.cpu.",
               "$ref": "#/definitions/durationBudgets"
             },
             "cpu_system": {
-          "description": "System CPU time budgets keyed by aggregation. Needs metrics.cpu.",
+              "description": "System CPU time budgets keyed by aggregation. Needs metrics.cpu.",
               "$ref": "#/definitions/durationBudgets"
             },
             "cpu_total": {
-          "description": "Total (user + system) CPU time budgets keyed by aggregation. Needs metrics.cpu.",
+              "description": "Total (user + system) CPU time budgets keyed by aggregation. Needs metrics.cpu.",
               "$ref": "#/definitions/durationBudgets"
             },
             "cpu_utilization": {
-          "description": "CPU utilization budgets keyed by aggregation, in percent of one CPU; above 100% means more than one CPU was busy. Needs metrics.cpu.",
+              "description": "CPU utilization budgets keyed by aggregation, in percent of one CPU; above 100% means more than one CPU was busy. Needs metrics.cpu.",
               "$ref": "#/definitions/percentBudgets"
             },
             "peak_rss": {
-          "description": "Peak resident set size budgets keyed by aggregation. Needs metrics.memory.",
+              "description": "Peak resident set size budgets keyed by aggregation. Needs metrics.memory.",
               "$ref": "#/definitions/bytesBudgets"
             }
+          },
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
           }
         }
       },
@@ -533,6 +542,9 @@
         },
         "peak_rss": {
           "$ref": "#/definitions/memoryRegression"
+        },
+        "imported": {
+          "$ref": "#/definitions/importedRegression"
         }
       }
     },
@@ -583,6 +595,9 @@
         },
         "peak_rss": {
           "$ref": "#/definitions/memoryRegression"
+        },
+        "imported": {
+          "$ref": "#/definitions/importedRegression"
         }
       }
     },
@@ -737,6 +752,10 @@
         },
         "regression": {
           "$ref": "#/definitions/regressionBenchmark"
+        },
+        "metrics_from": {
+          "description": "Command-written himorime-metrics/1 JSON file; removed before every run, including warmups. Relative to the suite, or start with ${root}, ${head_root} or ${workdir}.",
+          "$ref": "#/definitions/pathTemplate"
         }
       }
     },
@@ -894,6 +913,45 @@
             "mean"
           ]
         }
+      }
+    },
+    "importedRegression": {
+      "description": "Tolerance applied to every imported metric (lower is better). min_difference must be valid for every reported kind; omit it for mixed kinds.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_percent": {
+          "description": "Tolerated degradation in percent: a number such as 10, or a string such as \"10%\". Default 10.",
+          "$ref": "#/definitions/percent"
+        },
+        "min_difference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Absolute tolerance in each reported kind: duration, bytes, count or N%. Typed after the first run."
+        },
+        "gate": {
+          "description": "Whether this metric's verdict decides the exit status (default true). With false it is still compared and reported, marked as not gated, but never fails the run.",
+          "type": "boolean"
+        },
+        "statistic": {
+          "description": "Statistic compared: median (default) or mean.",
+          "enum": [
+            "median",
+            "mean"
+          ]
+        }
+      }
+    },
+    "importedBudgets": {
+      "description": "Imported budgets keyed by aggregation. Names and units are checked after the first successful head run; bounds use < or <=.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(min|max|mean|median|p([1-9][0-9]?)(\\.[0-9]+)?)$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^\\s*(<=|<)\\s*\\S.*$"
       }
     }
   }

@@ -643,6 +643,11 @@ func (r *Runner) runOnce(ctx context.Context, b config.Benchmark, st *sideState,
 	}
 	spec.Timeout = c.Timeout
 
+	metricsPath, f := r.removeImported(b, st)
+	if f != nil {
+		f.Message = r.Redactor.String(f.Message)
+		return f
+	}
 	res, err := r.exec(ctx, spec)
 	// Everything the command wrote is in its files once they are closed, which
 	// on a terminal means once its output has been read to the end.
@@ -676,7 +681,21 @@ func (r *Runner) runOnce(ctx context.Context, b config.Benchmark, st *sideState,
 			Stderr:   r.tail(stderr.Name()),
 		}
 	}
-	return recordRun(u, b, res, work, wantCPU, wantMemory, record)
+	values, f := r.readImported(metricsPath, b, st, u)
+	if f != nil {
+		f.Message = r.Redactor.String(f.Message)
+		return f
+	}
+	if f := recordRun(u, b, res, work, wantCPU, wantMemory, record); f != nil {
+		return f
+	}
+	if record {
+		for _, v := range values {
+			im := u.m.Imported[v.Name]
+			im.Samples = append(im.Samples, v.Value)
+		}
+	}
+	return nil
 }
 
 // recordRun checks the usage of a successful run and, for a measured run,

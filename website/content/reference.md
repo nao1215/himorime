@@ -196,5 +196,5 @@ Tool errors on standard error carry an `HMR` code naming the category and cause.
 | `HMR4003` | output failed | CLI output, a generated suite, a report, or a job summary could not be written. |
 | `HMR4004` | interrupted | The run was interrupted and cleanup was performed. |
 | `HMR5001` | internal error | himorime encountered an unexpected internal error. |
-| `HMR6001` | metric unavailable | A requested metric is unsupported or could not be collected. |
+| `HMR6001` | metric unavailable | A requested metric is unsupported or could not be collected. For metrics_from, check the named file: every successful run, including warmups, must write himorime-metrics/1 JSON with the same names and kinds. Imported budget names and units are checked on the first successful head run. |
 <!-- END GENERATED: error-codes -->

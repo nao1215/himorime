@@ -65,6 +65,8 @@ const (
 	KindRate
 	// KindPercent values are percentages, where 100 means one full CPU.
 	KindPercent
+	// KindCount values are dimensionless counts.
+	KindCount
 )
 
 // String names the kind for messages.
@@ -78,6 +80,8 @@ func (k Kind) String() string {
 		return "rate"
 	case KindPercent:
 		return "percentage"
+	case KindCount:
+		return "count"
 	}
 	return fmt.Sprintf("kind(%d)", int(k))
 }
@@ -139,8 +143,8 @@ func Defs() []Def {
 	return out
 }
 
-// lookup returns the definition of a metric.
-func lookup(n Name) (Def, bool) {
+// Lookup returns the definition of a metric.
+func Lookup(n Name) (Def, bool) {
 	for _, d := range defs {
 		if d.Name == n {
 			return d, true
@@ -152,7 +156,7 @@ func lookup(n Name) (Def, bool) {
 // MustLookup returns the definition of a metric defined in this package. It
 // panics on an unknown name, which is a programming error.
 func MustLookup(n Name) Def {
-	d, ok := lookup(n)
+	d, ok := Lookup(n)
 	if !ok {
 		panic(fmt.Sprintf("metric: unknown metric %q", n))
 	}
@@ -185,6 +189,8 @@ func (d Def) Unit(workUnit string) string {
 		return workUnit + "/s"
 	case KindPercent:
 		return "percent"
+	case KindCount:
+		return "count"
 	}
 	return ""
 }

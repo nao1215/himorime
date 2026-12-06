@@ -117,6 +117,9 @@ func (m *measurement) recordBenchmark(result runner.BenchmarkResult) {
 	for _, command := range result.Commands {
 		for _, measurement := range command.Sides {
 			m.recordFailure(measurement.Failure)
+			if f := measurement.Failure; f != nil && f.Metric == "imported" {
+				diag.PrintCode(m.app.Stderr, diag.Metric, "%s / %s: %s", result.Benchmark.Name, command.Command.Name, f.Message)
+			}
 		}
 	}
 }

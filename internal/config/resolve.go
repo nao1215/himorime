@@ -50,6 +50,9 @@ func (v *validator) resolve(raw *RawFile) *Suite {
 	}
 	dp := root.key("defaults")
 	v.checkSettings(dp, defaults.Cwd, defaults.Env)
+	if defaults.MetricsFrom != nil {
+		v.checkPathTemplate(dp.key("metrics_from"), *defaults.MetricsFrom, true)
+	}
 	baseRegression := v.applyRegression(defaultRegression(), defaults.Regression, dp.key("regression"))
 
 	if raw.Build != nil {
@@ -102,6 +105,7 @@ func defaultRegression() Regression {
 		Latency:    metricDefault,
 		CPU:        metricDefault,
 		Memory:     metricDefault,
+		Imported:   metricDefault,
 	}
 }
 
@@ -124,6 +128,14 @@ func (v *validator) applyRegression(base Regression, raw *RawRegression, p path)
 	}
 	if raw.Commands != nil {
 		r.Commands = raw.Commands
+	}
+	if raw.Imported != nil {
+		rawImported := *raw.Imported
+		if rawImported.MinDifference != nil {
+			r.ImportedMinDifference = *rawImported.MinDifference
+		}
+		rawImported.MinDifference = nil
+		r.Imported = v.applyMetricRegression(r.Imported, &rawImported, p.key("imported"), metric.KindCount)
 	}
 	r.Latency = v.applyMetricRegression(r.Latency, raw.Latency, p.key("latency"), metric.KindDuration)
 	r.CPU = v.applyMetricRegression(r.CPU, raw.CPUTotal, p.key("cpu_total"), metric.KindDuration)
@@ -321,6 +333,10 @@ func (v *validator) resolveBenchmark(p path, rb RawBenchmark, d *RawDefaults, ba
 	v.checkText(p.key("name"), rb.Name)
 	v.checkSettings(p, rb.Cwd, rb.Env)
 
+	b.MetricsFrom = firstString(rb.MetricsFrom, d.MetricsFrom)
+	if b.MetricsFrom != "" {
+		v.checkPathTemplate(p.key("metrics_from"), b.MetricsFrom, true)
+	}
 	b.Warmup = pickInt(rb.Warmup, d.Warmup, DefaultWarmup)
 	b.Runs = pickInt(rb.Runs, d.Runs, 0)
 	b.MinRuns = pickInt(rb.MinRuns, d.MinRuns, DefaultMinRuns)
@@ -358,7 +374,7 @@ func (v *validator) resolveBenchmark(p path, rb RawBenchmark, d *RawDefaults, ba
 	for _, name := range rb.Commands.Names {
 		if rc := rb.Commands.ByKey[name]; rc.Budget != nil {
 			for _, e := range v.budgetEntries(p.key("commands").key(name).key("budget"), rc.Budget) {
-				if bud, ok := v.resolveBudget(name, e, b.Metrics); ok {
+				if bud, ok := v.resolveBudget(name, e, b.Metrics, b.MetricsFrom != ""); ok {
 					b.Budgets = append(b.Budgets, bud)
 				}
 			}
@@ -367,6 +383,9 @@ func (v *validator) resolveBenchmark(p path, rb RawBenchmark, d *RawDefaults, ba
 
 	b.Regression = v.applyRegression(baseRegression, rb.Regression, p.key("regression"))
 	if rb.Regression != nil {
+		if rb.Regression.Imported != nil && b.MetricsFrom == "" {
+			v.add(p.key("regression").key("imported"), "set metrics_from to the command-written file", "regression.imported requires metrics_from")
+		}
 		for i, name := range rb.Regression.Commands {
 			if _, ok := b.Command(name); !ok {
 				v.add(p.key("regression").key("commands").index(i), "list command names of this benchmark: "+names, "%q is not a command of this benchmark", name)
@@ -491,11 +510,37 @@ func (v *validator) budgetEntries(p path, rbud map[string]map[string]string) []b
 			add(d.Name, values, p.key(string(d.Name)))
 		}
 	}
+	for _, name := range sortedBudgetNames(rbud) {
+		if _, builtin := metric.Lookup(metric.Name(name)); !builtin {
+			add(metric.Name(name), rbud[name], p.key(name))
+		}
+	}
 	return entries
 }
 
-func (v *validator) resolveBudget(command string, e budgetEntry, m Metrics) (Budget, bool) {
-	def := metric.MustLookup(e.metric)
+func sortedBudgetNames(m map[string]map[string]string) []string {
+	names := make([]string, 0, len(m))
+	for n := range m {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	return names
+}
+
+func (v *validator) resolveBudget(command string, e budgetEntry, m Metrics, imports bool) (Budget, bool) {
+	def, builtin := metric.Lookup(e.metric)
+	if !builtin {
+		if !imports {
+			v.add(e.path, "set metrics_from to the command-written metrics file", "budget on %s requires metrics_from", e.metric)
+			return Budget{}, false
+		}
+		agg, err := metric.ParseAggregation(e.agg)
+		if err != nil {
+			v.add(e.path, "", "%v", err)
+			return Budget{}, false
+		}
+		return Budget{Command: command, Metric: e.metric, Aggregation: agg, Imported: true, Threshold: metric.Threshold{Raw: e.expr}}, true
+	}
 	agg, err := metric.ParseAggregation(e.agg)
 	if err != nil {
 		v.add(e.path, "", "%v", err)

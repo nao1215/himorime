@@ -1,0 +1,7 @@
+# expect: requires metrics_from
+version: "1"
+name: imported
+benchmarks:
+  - name: operations
+    commands:
+      app: {command: [app], budget: {open: {median: "<= 80ms"}}}

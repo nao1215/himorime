@@ -24,7 +24,7 @@ var codes = [...]Code{
 	{Number: 4003, Name: "output failed", Meaning: "CLI output, a generated suite, a report, or a job summary could not be written."},
 	{Number: 4004, Name: "interrupted", Meaning: "The run was interrupted and cleanup was performed."},
 	{Number: 5001, Name: "internal error", Meaning: "himorime encountered an unexpected internal error."},
-	{Number: 6001, Name: "metric unavailable", Meaning: "A requested metric is unsupported or could not be collected."},
+	{Number: 6001, Name: "metric unavailable", Meaning: "A requested metric is unsupported or could not be collected. For metrics_from, check the named file: every successful run, including warmups, must write himorime-metrics/1 JSON with the same names and kinds. Imported budget names and units are checked on the first successful head run."},
 }
 
 // Stable diagnostic codes identify causes independently of exit statuses.

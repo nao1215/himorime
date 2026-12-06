@@ -78,6 +78,7 @@ type Side struct {
 // holds one value per measured run, in execution order, and all collected
 // slices have the same length as Samples.
 type Measurement struct {
+	Imported map[metric.Name]*ImportedMeasurement
 	// Samples is the wall-clock latency of each run.
 	Samples []time.Duration
 	// CPUUser and CPUSystem are collected when the benchmark measures cpu.

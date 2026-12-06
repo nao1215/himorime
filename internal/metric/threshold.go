@@ -74,6 +74,8 @@ func budgetHint(k Kind) string {
 		return `">= 50MiB/s" or ">= 1000 records/s"`
 	case KindPercent:
 		return `"<= 150%"`
+	case KindCount:
+		return `"<= 100"`
 	}
 	return ""
 }
@@ -116,6 +118,16 @@ func ParseThreshold(k Kind, better Direction, s string) (Threshold, error) {
 			return t, err
 		}
 		t.Op, t.Limit, t.Unit = Op(m[1]), v, unit
+	case KindCount:
+		m = countBudgetRE.FindStringSubmatch(s)
+		if m == nil {
+			return t, budgetError(k, better, s)
+		}
+		v, err := finiteFloat(m[2])
+		if err != nil {
+			return t, err
+		}
+		t.Op, t.Limit = Op(m[1]), v
 	case KindPercent:
 		m = percentBudgetRE.FindStringSubmatch(s)
 		if m == nil {

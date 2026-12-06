@@ -71,6 +71,7 @@ func writeMarkdownBody(sb *strings.Builder, r *Report, level int) {
 		} else {
 			markdownRun(sb, s, level)
 		}
+		markdownImported(sb, s, level)
 		markdownNotes(sb, mode, s)
 	}
 	markdownEnvironment(sb, r)
@@ -338,7 +339,7 @@ func metricTitle(n metric.Name) string {
 		return "Peak RSS"
 	case metric.CPUUser, metric.CPUSystem, metric.CPUUtilization:
 	}
-	return metric.MustLookup(n).Label
+	return definition(n, "").Label
 }
 
 func markdownNotes(sb *strings.Builder, mode Mode, s Suite) {

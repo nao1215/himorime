@@ -233,6 +233,8 @@ func Format(k Kind, v float64, workUnit string) string {
 		return formatRate(v, workUnit)
 	case KindPercent:
 		return formatPercent(v)
+	case KindCount:
+		return strconv.FormatFloat(v, 'g', -1, 64)
 	}
 	return strconv.FormatFloat(v, 'g', -1, 64)
 }
@@ -250,8 +252,9 @@ func ParseQuantity(k Kind, s string) (value float64, unit string, err error) {
 		return v, "", err
 	case KindRate:
 		return parseRate(s)
-	case KindPercent:
-		return 0, "", fmt.Errorf("a percentage has no absolute quantity form")
+	case KindPercent, KindCount:
+		v, err := parseScalar(k, s)
+		return v, "", err
 	}
 	return 0, "", fmt.Errorf("unknown kind %v", k)
 }

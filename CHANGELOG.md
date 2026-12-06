@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- Benchmarks can read metrics reported by the measured command with `metrics_from`, compare them between revisions, enforce budgets, and include their samples and verdicts in every report.
+
 - The README and the installation page list the Scoop bucket [nao1215/scoop-bucket](https://github.com/nao1215/scoop-bucket) for Windows. The documentation guard now counts `scoop install` as a published channel.
 
 ### Changed

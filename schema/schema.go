@@ -23,3 +23,11 @@ const SuiteURL = "https://raw.githubusercontent.com/nao1215/himorime/main/schema
 
 // ReportURL is the $id of the report schema.
 const ReportURL = "https://raw.githubusercontent.com/nao1215/himorime/main/schema/report.schema.json"
+
+// Metrics is the command-reported metrics format.
+//
+//go:embed metrics.schema.json
+var Metrics []byte
+
+// MetricsURL is the published metrics schema ID.
+const MetricsURL = "https://raw.githubusercontent.com/nao1215/himorime/main/schema/metrics.schema.json"

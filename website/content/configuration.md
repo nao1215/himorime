@@ -195,10 +195,10 @@ Commands and hooks inherit himorime's environment, then `env` from `defaults`, t
 | `regression.min_samples` | `10` |
 | `regression.max_cv` | `0.5` |
 | `regression.pairing` | `independent` |
-| `regression.latency, cpu_total, peak_rss: statistic` | `median` |
-| `regression.latency, cpu_total, peak_rss: max_percent` | `10` |
-| `regression.latency, cpu_total, peak_rss: min_difference` | `unset (none)` |
-| `regression.latency, cpu_total, peak_rss: gate` | `true` |
+| `regression.latency, cpu_total, peak_rss, imported: statistic` | `median` |
+| `regression.latency, cpu_total, peak_rss, imported: max_percent` | `10` |
+| `regression.latency, cpu_total, peak_rss, imported: min_difference` | `unset (none)` |
+| `regression.latency, cpu_total, peak_rss, imported: gate` | `true` |
 | `metrics.cpu, metrics.memory` | `false` |
 | `metrics.unsupported` | `fail` |
 | `metrics.throughput.work.unit` | `operations (value), bytes (file_size)` |
@@ -263,6 +263,7 @@ A budget is an operator and a value, such as `"< 20ms"`, `"<= 64MiB"` or `">= 50
 | `exit_codes` |  | Exit statuses that count as success. Default [0]. |
 | `metrics` |  | Metrics every benchmark measures besides latency. Throughput is declared per benchmark. |
 | `regression` |  | How a base revision and the working tree are compared (himorime compare / himorime ci). |
+| `metrics_from` |  | Command-written himorime-metrics/1 JSON file; removed before every run, including warmups. Relative to the suite, or start with ${root}, ${head_root} or ${workdir}. |
 
 ### build, setup, prepare_each, cleanup
 
@@ -301,6 +302,7 @@ A budget is an operator and a value, such as `"< 20ms"`, `"<= 64MiB"` or `">= 50
 | `commands` | yes | Named commands measured side by side. Names use letters, digits, '.', '_' and '-'. |
 | `metrics` |  | What the benchmark measures besides latency. |
 | `regression` |  | How a base revision and the working tree are compared (himorime compare / himorime ci). |
+| `metrics_from` |  | Command-written himorime-metrics/1 JSON file; removed before every run, including warmups. Relative to the suite, or start with ${root}, ${head_root} or ${workdir}. |
 
 ### benchmarks[].commands.NAME
 
@@ -357,6 +359,7 @@ A budget is an operator and a value, such as `"< 20ms"`, `"<= 64MiB"` or `">= 50
 | `latency` |  | How latency (wall-clock time; lower is better) is compared. |
 | `cpu_total` |  | How total CPU time (lower is better) is compared. |
 | `peak_rss` |  | How peak RSS (lower is better) is compared. |
+| `imported` |  | Tolerance applied to every imported metric (lower is better). min_difference must be valid for every reported kind; omit it for mixed kinds. |
 
 ### regression.latency, regression.cpu_total, regression.peak_rss
 
@@ -364,6 +367,15 @@ A budget is an operator and a value, such as `"< 20ms"`, `"<= 64MiB"` or `">= 50
 |---|---|---|
 | `max_percent` |  | Tolerated degradation in percent: a number such as 10, or a string such as "10%". Default 10. |
 | `min_difference` |  | Smaller absolute differences pass: a duration such as 1ms for latency and cpu, a byte size such as 1MiB for memory. Default: none. |
+| `gate` |  | Whether this metric's verdict decides the exit status (default true). With false it is still compared and reported, marked as not gated, but never fails the run. |
+| `statistic` |  | Statistic compared: median (default) or mean. |
+
+### regression.imported
+
+| Key | Required | Description |
+|---|---|---|
+| `max_percent` |  | Tolerated degradation in percent: a number such as 10, or a string such as "10%". Default 10. |
+| `min_difference` |  | Absolute tolerance in each reported kind: duration, bytes, count or N%. Typed after the first run. |
 | `gate` |  | Whether this metric's verdict decides the exit status (default true). With false it is still compared and reported, marked as not gated, but never fails the run. |
 | `statistic` |  | Statistic compared: median (default) or mean. |
 
