@@ -123,6 +123,7 @@ scenarios:
       - run:
           command: himorime run --quiet "my suite"
       - assert:
+          exit_code: 1
           stdout:
             contains: ["Throughput (median)", "records/s", "MiB/s", "unreachable floor / app", "throughput min", "limit >= 1.00M records/s", "budget not met", "OVER BUDGET", "FAIL"]
 
@@ -180,6 +181,7 @@ scenarios:
       - run:
           command: himorime run --quiet
       - assert:
+          exit_code: 1
           stdout:
             contains: ["CPU time (median)", "over budget / burn", "cpu user max", "limit < 1.00ms", "budget not met", "OVER BUDGET", "FAIL"]
 
@@ -221,6 +223,7 @@ scenarios:
       - run:
           command: himorime run --quiet
       - assert:
+          exit_code: 1
           stdout:
             matches: "(?m)^holds 96MiB / app +Peak RSS \\(median\\) +[0-9.]+MiB +OVER BUDGET +-+$"
 

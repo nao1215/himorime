@@ -5,7 +5,6 @@ VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo d
 LDFLAGS    := -s -w -X github.com/nao1215/himorime/internal/buildinfo.Version=$(VERSION)
 PKGS       := ./...
 GOLANGCI   := v2.15.0
-ATAGO      := v0.31.0
 GORELEASER := v2.16.0
 ACTIONLINT := v1.7.12
 FUZZTIME   ?= 10s
@@ -118,7 +117,7 @@ check: fmt vet lint test test-race e2e ## Run what CI runs, except the release a
 .PHONY: tools
 tools: ## Install the developer tools used by this repository
 	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI)
-	go install github.com/nao1215/atago@$(ATAGO)
+	go install github.com/nao1215/atago@latest
 	go install github.com/goreleaser/goreleaser/v2@$(GORELEASER)
 	go install github.com/rhysd/actionlint/cmd/actionlint@$(ACTIONLINT)
 	go install golang.org/x/vuln/cmd/govulncheck@latest
