@@ -40,7 +40,7 @@ jobs:
         with:
           go-version: stable
       # Installs a prebuilt, checksum-verified himorime release.
-      - uses: nao1215/setup-himorime@14aeeb3fe55ad42cf29ee0802d578820faac3897 # v0.1.2
+      - uses: nao1215/setup-himorime@05b4d293796e34a46c59f1363e15841a18e83e92 # v0.2.1
       # Compares the pull request base and head, writes a job summary and
       # annotations, and saves JSON for setup-himorime's automatic comment.
       - run: himorime ci --format json --output "$RUNNER_TEMP/himorime.json"

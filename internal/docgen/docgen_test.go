@@ -148,6 +148,10 @@ func TestDocumentedCommandsExist(t *testing.T) {
 	}
 }
 
+// pinnedSetupHimorime matches setup-himorime pinned to a full commit SHA, so
+// Dependabot can move the pin without breaking the contract test.
+var pinnedSetupHimorime = regexp.MustCompile(`^nao1215/setup-himorime@[0-9a-f]{40}$`)
+
 var envPrefix = regexp.MustCompile(`^(?:[A-Z_][A-Z0-9_]*=\S+ )+`)
 
 // commandLines extracts shell command lines from console, shell and bash code
@@ -696,7 +700,7 @@ func TestBenchmarkCommentWorkflow(t *testing.T) {
 			var installed, measured, uploaded bool
 			for _, step := range job.Steps {
 				if strings.HasPrefix(step.Uses, "nao1215/setup-himorime@") {
-					installed = step.Uses == "nao1215/setup-himorime@14aeeb3fe55ad42cf29ee0802d578820faac3897"
+					installed = pinnedSetupHimorime.MatchString(step.Uses)
 				}
 				if strings.Contains(step.Run, "himorime ci ") {
 					measured = installed && strings.Contains(step.Run, `--output "$RUNNER_TEMP/himorime.json"`) && strings.Contains(step.Run, "--format json")
