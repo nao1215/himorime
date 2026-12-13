@@ -105,7 +105,9 @@ jobs:
           goarch="$(go env GOARCH)"
           mkdir -p "$RUNNER_TEMP/release"
           if [ "$goos" = windows ]; then
-            unzip -q dist/himorime_*_"${goos}_${goarch}".zip -d "$RUNNER_TEMP/release"
+            # The Windows runner image has no unzip; PowerShell unpacks the zip.
+            zip=(dist/himorime_*_"${goos}_${goarch}".zip)
+            pwsh -NoProfile -Command "Expand-Archive -Path '$(cygpath -w "${zip[0]}")' -DestinationPath '$(cygpath -w "$RUNNER_TEMP/release")' -Force"
             echo "HIMORIME_BINARY=$RUNNER_TEMP/release/himorime.exe" >> "$GITHUB_ENV"
           else
             tar -xzf dist/himorime_*_"${goos}_${goarch}".tar.gz -C "$RUNNER_TEMP/release"

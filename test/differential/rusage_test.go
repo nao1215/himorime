@@ -102,12 +102,15 @@ func TestPeakRSSAndCPUMatchTime(t *testing.T) {
 			}
 		}
 		// time prints CPU time in hundredths of a second, and a busy machine
-		// adds some system time to the same amount of work.
-		// User and system time are compared apart, so swapping them is caught.
+		// adds some system time to the same amount of work: on a macOS
+		// runner the page faults of "alloc 192MiB" took 83ms of system time
+		// under himorime and 10ms under time, in separate runs.
+		// User and system time are compared apart, so swapping them is caught:
+		// "spin" spends 700ms in user time and almost none in system time.
 		if d := absDur(h.user - want.user); d > max(50*time.Millisecond, want.user/5) {
 			t.Errorf("%s: user CPU time %v, /usr/bin/time %v", w.name, h.user, want.user)
 		}
-		if d := absDur(h.system - want.system); d > max(50*time.Millisecond, want.system/5) {
+		if d := absDur(h.system - want.system); d > max(150*time.Millisecond, want.system/5) {
 			t.Errorf("%s: system CPU time %v, /usr/bin/time %v", w.name, h.system, want.system)
 		}
 	}
