@@ -1245,7 +1245,10 @@ func TestFullGitHubReportGolden(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			rep := githubFixture(name)
-			before, _ := json.Marshal(rep)
+			before, err := json.Marshal(rep)
+			if err != nil {
+				t.Fatal(err)
+			}
 			var out bytes.Buffer
 			if err := WriteGitHubSummary(&out, rep); err != nil {
 				t.Fatal(err)
@@ -1263,7 +1266,10 @@ func TestFullGitHubReportGolden(t *testing.T) {
 			if out.String() != string(want) {
 				t.Errorf("output differs from %s (rerun with -update to accept it):\n%s", path, out.String())
 			}
-			after, _ := json.Marshal(rep)
+			after, err := json.Marshal(rep)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if !bytes.Equal(before, after) {
 				t.Fatal("rendering mutated the judged report")
 			}
