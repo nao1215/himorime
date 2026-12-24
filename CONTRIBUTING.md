@@ -55,3 +55,7 @@ make check     # fmt, vet, lint, test, test-race, e2e
 - Keep changes focused, and describe the problem and the solution.
 - Update `CHANGELOG.md` under `## [Unreleased]` for user-visible changes.
 - Make sure `make check` passes and consider Linux, macOS and Windows.
+
+## AI assistants
+
+You may use an LLM to write a contribution. Do not add a `Co-authored-by:` trailer or a "Generated with" line for an AI tool. A pull request that has one is closed, because it shows this file was not read.
